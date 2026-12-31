@@ -9,7 +9,6 @@ const datum = s => s ? s.split('-').reverse().join('.') : '';
 const I = {
   regal: '<path d="M4 4v16M9 4v16M14 5l5 14M4 20h16M4 4h5"/>', luecke: '<path d="M5 4v16M19 4v16"/><path d="M12 5v2M12 11v2M12 17v2"/>',
   scan: '<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M12 9v6M16 9v6"/>', plus: '<path d="M12 5v14M5 12h14"/>', mehr: '<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>',
-  kamera: '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
   zu: '<path d="M6 6l12 12M18 6 6 18"/>', teil: '<path d="M12 15V4M8 7l4-4 4 4M5 13v7h14v-7"/>', lupe: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>', stift: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', stapel: '<path d="M5 5h14v4H5zM5 10h14v4H5zM5 15h14v4H5z"/>'
 };
 const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
@@ -23,7 +22,7 @@ const schreib = f => new Promise((ok, no) => { const t = db.transaction(['buch',
 const sichere = (...b) => { b.forEach(x => B.set(x.id, x)); return schreib(s => b.forEach(x => s('buch').put(x, x.id))); };
 const sichereReihe = r => { R.set(r.id, r); return schreib(s => s('reihe').put(r, r.id)); };
 const sichereS = () => schreib(s => s('kv').put(S, 'einstellungen'));
-const loesche = b => { B.delete(b.id); bilder.delete(b.id); return schreib(s => { s('buch').delete(b.id); s('bild').delete(b.id); s('bild').delete(b.id + ':r'); s('bild').delete(b.id + ':k'); }); };
+const loesche = b => { B.delete(b.id); bilder.delete(b.id); return schreib(s => { s('buch').delete(b.id); s('bild').delete(b.id); }); };
 
 /* ---------- Hilfen ---------- */
 const FARBEN = ['#b3261e', '#1f4e8c', '#1f6b45', '#5b2a86', '#c4570c', '#0f6f78', '#8c1d52', '#2f3440', '#a37200', '#3d5a1e'];
@@ -52,33 +51,27 @@ let tt; function toast(t) { const e = $('#toast'); e.textContent = t; try { e.hi
 const offline = () => navigator.onLine === false;
 const netzfehler = () => offline() ? 'Du bist gerade offline.' : 'Die Nationalbibliothek antwortet gerade nicht. Versuch es gleich noch mal.';
 
-const bildBlob = k => new Promise(ok => { const r = db.transaction('bild').objectStore('bild').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
-async function bildUrl(k) { if (bilder.has(k)) return bilder.get(k); let blob = await bildBlob(k); const b = !blob && k.endsWith(':k') && B.get(k.slice(0, -2)); if (b) blob = await motiv(b).catch(() => ''); const u = blob ? URL.createObjectURL(blob) : ''; bilder.set(k, u); return u; }
+async function bildUrl(b) {
+  if (bilder.has(b.id)) return bilder.get(b.id);
+  const blob = await new Promise(ok => { const r = db.transaction('bild').objectStore('bild').get(b.id); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+  const u = blob ? URL.createObjectURL(blob) : ''; bilder.set(b.id, u); return u;
+}
 const bild = b => `<span class="bild" style="${stil(farbe(b))}" ${b.cover === 1 ? `data-bild="${b.id}"` : ''}><em>${h(b.rid ? R.get(b.rid)?.name : b.titel)}${b.band ? `<u>${b.band}</u>` : ''}</em></span>`;
-const seher = new IntersectionObserver(es => es.forEach(async e => { if (!e.isIntersecting) return; seher.unobserve(e.target); const u = await bildUrl(e.target.dataset.bild); if (u) { const i = new Image(); i.alt = ''; i.src = u; if (e.target.className === 'mot') { const b = B.get(e.target.dataset.bild.slice(0, -2)), r = e.target.closest('.r'); if (b && r) r.style.cssText = r.style.cssText.replace(/--f:.*?;--t:[^;]*/, stil(farbe(b))); } e.target.replaceChildren(i); } }), { rootMargin: '300px' });
+const seher = new IntersectionObserver(es => es.forEach(async e => { if (!e.isIntersecting) return; seher.unobserve(e.target); const b = B.get(e.target.dataset.bild), u = b && await bildUrl(b); if (u) { const i = new Image(); i.alt = ''; i.src = u; e.target.replaceChildren(i); } }), { rootMargin: '300px' });
 const bilderAn = w => w.querySelectorAll('[data-bild]').forEach(e => seher.observe(e));
 
 /* ---------- Cover holen (Open Library erlaubt 100 in 5 Minuten) ---------- */
 let laeuft = false; const abrufe = [];
-function hauptfarbe(d) {
-  const t = Array.from({ length: 12 }, () => [0, 0, 0, 0]), alle = [0, 0, 0, 0];
-  for (let i = 0; i < d.length; i += 4) { const [r, g, b] = [d[i], d[i + 1], d[i + 2]], M = Math.max(r, g, b), m = Math.min(r, g, b), s = M - m, hue = s ? (M === r ? ((g - b) / s + 6) % 6 : M === g ? (b - r) / s + 2 : (r - g) / s + 4) * 2 : 0, w = (s / 255) ** 1.5; [r, g, b].forEach((v, k) => { alle[k] += v; t[hue | 0][k] += v * w; }); alle[3]++; t[hue | 0][3] += w; }
-  const b = t.reduce((x, y) => y[3] > x[3] ? y : x), n = b[3] > alle[3] * .02 ? b : alle; return '#' + [0, 1, 2].map(k => Math.round(n[k] / n[3] * .94).toString(16).padStart(2, '0')).join('');
-}
-/* Der Bildausschnitt für den gebauten Buchrücken, einmal klein gespeichert */
-async function motiv(b) {
-  const roh = await bildBlob(b.id); if (!roh) return ''; const m = await createImageBitmap(roh), c = document.createElement('canvas'), w = m.height * .3, x = c.getContext('2d', { willReadFrequently: true }); c.width = 72; c.height = 156;
-  x.drawImage(m, (m.width - w) / 2, m.height * .26, w, w * 156 / 72, 0, 0, 72, 156); const p = document.createElement('canvas'); p.width = p.height = 16; const y = p.getContext('2d', { willReadFrequently: true }); y.drawImage(m, 0, 0, 16, 16); b.farbe = hauptfarbe(y.getImageData(0, 0, 16, 16).data);
-  const bl = await new Promise(ok => c.toBlob(ok, 'image/webp', .85)); await schreib(s => { s('bild').put(bl, b.id + ':k'); s('buch').put(b, b.id); }); return bl;
-}
 async function verkleinert(blob, max = 480) {
   const m = await createImageBitmap(blob), f = Math.min(1, max / Math.max(m.width, m.height)), c = document.createElement('canvas'); c.width = Math.round(m.width * f); c.height = Math.round(m.height * f);
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0, c.width, c.height);
   const p = document.createElement('canvas'); p.width = p.height = 16; const y = p.getContext('2d', { willReadFrequently: true }); y.drawImage(c, 0, 0, 16, 16);
-  const hex = hauptfarbe(y.getImageData(0, 0, 16, 16).data);
+  const d = y.getImageData(0, 0, 16, 16).data; let g = [0, 0, 0], s = 0;
+  for (let i = 0; i < d.length; i += 4) { const a = Math.max(d[i], d[i + 1], d[i + 2]), n = Math.min(d[i], d[i + 1], d[i + 2]), w = ((a - n) / 255) ** 2 + .004; g = g.map((v, k) => v + d[i + k] * w); s += w; }
+  const hex = '#' + g.map(v => Math.round(v / s).toString(16).padStart(2, '0')).join('');
   return { blob: await new Promise(ok => c.toBlob(ok, 'image/webp', .82)), farbe: hex };
 }
-async function setzeBild(b, roh) { const v = await verkleinert(roh); await schreib(s => s('bild').put(v.blob, b.id)); if (bilder.get(b.id)) URL.revokeObjectURL(bilder.get(b.id)); bilder.delete(b.id); bilder.delete(b.id + ':k'); await schreib(s => s('bild').delete(b.id + ':k')); b.cover = 1; b.farbe = v.farbe; await sichere(b); }
+async function setzeBild(b, roh) { const v = await verkleinert(roh); await schreib(s => s('bild').put(v.blob, b.id)); if (bilder.get(b.id)) URL.revokeObjectURL(bilder.get(b.id)); bilder.delete(b.id); b.cover = 1; b.farbe = v.farbe; await sichere(b); }
 async function coverHolen() {
   if (laeuft || offline()) return; laeuft = true; let neu = 0;
   try {
@@ -134,10 +127,9 @@ function yukiOben() {
 let tab = 'regal', filter = 'alle', genreF = '', wort = '';
 const FILTER = { alle: 'Alles', manga: 'Mangas', buch: 'Bücher', neu: 'Ungelesen', lese: 'Lese ich', leih: 'Verliehen' };
 const passt = b => (filter === 'alle' || (filter === 'leih' ? !!b.leih : filter === 'manga' || filter === 'buch' ? b.art === filter : b.status === filter)) && (!genreF || (genre(b) || 'Ohne Genre') === genreF) && (!wort || schluessel(name(b) + b.titel + b.autor + b.isbn + (b.ort || '') + genre(b)).includes(schluessel(wort)));
-const ruecken = (b, gross) => {
-  if (b.ruecken) return `<button class="r echt ${b.status === 'neu' ? 'neu' : ''} ${b.leih ? 'weg' : ''}" data-a="buch" data-id="${b.id}" style="${stil(farbe(b))};width:${Math.max(14, Math.min(70, Math.round(178 * b.ruecken)))}px;height:178px" aria-label="${h(name(b))}"><span data-bild="${b.id}:r"></span></button>`;
-  const w = b.rid ? 25 : Math.max(27, Math.min(46, 21 + (b.seiten || 220) / 18)), ho = b.rid ? 178 : 160 + streu(b.id) % 20, au = !b.rid && w > 29 ? (b.autor || '').split(' ').pop() : '';
-  return `<button class="r ${b.status === 'neu' ? 'neu' : ''} ${b.leih ? 'weg' : ''} ${b.cover === 1 ? 'mitbild' : ''}" data-a="buch" data-id="${b.id}" style="${stil(farbe(b))};width:${w}px;height:${ho}px" aria-label="${h(name(b))}"><i>${h(b.rid ? R.get(b.rid).name : b.titel)}${au ? `<small>${h(au)}</small>` : ''}</i>${b.band ? `<b>${b.band}</b>` : ''}${b.cover === 1 ? `<span class="mot" data-bild="${b.id}:k"></span>` : ''}</button>`;
+const ruecken = (b, mitReihe) => {
+  const w = b.rid ? 25 : Math.max(26, Math.min(46, 20 + (b.seiten || 220) / 18)), ho = b.rid ? 128 : 118 + streu(b.id) % 22;
+  return `<button class="r ${b.status === 'neu' ? 'neu' : ''} ${b.leih ? 'weg' : ''}" data-a="buch" data-id="${b.id}" style="${stil(farbe(b))};width:${w}px;height:${ho}px" aria-label="${h(name(b))}"><i>${h(b.rid ? R.get(b.rid).name : b.titel)}</i>${b.band ? `<b>${b.band}</b>` : ''}</button>`;
 };
 function navi() {
   const k = (t, n, i) => `<button data-a="tab" data-t="${t}" ${tab === t ? 'aria-current="page"' : ''}>${svg(i)}${n}</button>`;
@@ -151,8 +143,8 @@ function zeig() {
 }
 function sRegal() {
   const a = mein(); if (!a.length) return `<div class="wand"><div class="titel"><div><h1>Unser Regal</h1><p>Noch ist es leer</p></div>${oben}${pflanze}</div></div><div class="deck"></div><div class="fach"><div class="reihe">${unten}</div><div class="brett"></div></div>
-  <div class="karte"><h3>So füllst du es am schnellsten</h3><p>Mangareihen trägst du auf einen Schlag ein, zum Beispiel „One Piece, Band 1 bis 106“. Oder du fotografierst ein Regalbrett, und die App liest die Buchrücken. Einzelne Bücher scannst du am Strichcode.</p>
-  <button class="knopf haupt voll" style="margin-top:14px" data-a="regalfoto">${svg('kamera')}Regal fotografieren</button><div class="knoepfe" style="margin-top:10px"><button class="knopf" data-a="reiheneu">${svg('stapel')}Ganze Reihe</button><button class="knopf" data-a="scan">${svg('scan')}Scannen</button></div>
+  <div class="karte"><h3>So füllst du es am schnellsten</h3><p>Mangareihen trägst du auf einen Schlag ein, zum Beispiel „One Piece, Band 1 bis 106“. Einzelne Bücher scannst du am Strichcode auf der Rückseite.</p>
+  <div class="knoepfe"><button class="knopf haupt" data-a="reiheneu">${svg('stapel')}Ganze Reihe</button><button class="knopf" data-a="scan">${svg('scan')}Scannen</button></div>
   <button class="knopf voll" style="margin-top:10px" data-a="sicherungrein">Sicherung einlesen</button></div>`;
   const gs = [...new Set(a.map(b => genre(b) || 'Ohne Genre'))].sort((x, y) => x.localeCompare(y, 'de')), z = genreF ? a.filter(b => (genre(b) || 'Ohne Genre') === genreF) : a, k = summe(z), [mahn, yuki] = yukiOben();
   return `<div class="wand"><div class="suchzeile">${svg('lupe')}<input class="suche" id="wort" type="search" placeholder="Titel, Autor oder Reihe" aria-label="Regal durchsuchen" value="${h(wort)}" autocomplete="off"></div>
@@ -167,12 +159,12 @@ function faecher() {
     const reihen = [...new Set(a.filter(b => b.rid).map(b => b.rid))].map(i => R.get(i)).sort((x, y) => x.name.localeCompare(y.name, 'de'));
     for (const r of reihen) {
       const da = new Map(a.filter(b => b.rid === r.id).map(b => [b.band, b])), ganz = filter === 'alle' && !wort && !genreF || schluessel(r.name).includes(schluessel(wort)) && filter === 'alle' && !genreF, hab = vonReihe(r.id).length;
-      const gr = true; let s = ''; const bis = Math.max(r.bis, ...da.keys());
-      for (let i = 1; i <= bis; i++) s += da.has(i) ? ruecken(da.get(i), gr) : ganz ? `<button class="r leer" data-a="luecke" data-r="${r.id}" data-n="${i}" style="width:25px;height:${gr ? 178 : 128}px" aria-label="${h(r.name)} ${i} fehlt"><b>${i}</b></button>` : '';
-      o += `<section class="fach"><div class="reihe ${gr ? 'gross' : ''}" data-k="${r.id}">${s}</div><button class="brett" data-a="reihe" data-r="${r.id}"><b>${h(r.name)}</b><span>${hab >= bis ? 'komplett' : hab + ' von ' + bis}</span></button></section>`;
+      let s = ''; const bis = Math.max(r.bis, ...da.keys());
+      for (let i = 1; i <= bis; i++) s += da.has(i) ? ruecken(da.get(i)) : ganz ? `<button class="r leer" data-a="luecke" data-r="${r.id}" data-n="${i}" style="width:25px;height:128px" aria-label="${h(r.name)} ${i} fehlt"><b>${i}</b></button>` : '';
+      o += `<section class="fach"><div class="reihe" data-k="${r.id}">${s}</div><button class="brett" data-a="reihe" data-r="${r.id}"><b>${h(r.name)}</b><span>${hab >= bis ? 'komplett' : hab + ' von ' + bis}</span></button></section>`;
     }
     const e = a.filter(b => !b.rid).sort((x, y) => (x.autor || '').split(' ').pop().localeCompare((y.autor || '').split(' ').pop(), 'de'));
-    for (const [k, n] of [['buch', 'Bücher'], ['manga', 'Einzelne Mangas']]) { const t = e.filter(b => b.art === k); const gr = true; if (t.length) o += `<section class="fach"><div class="reihe ${gr ? 'gross' : ''}" data-k="${k}">${t.map(b => ruecken(b, gr)).join('')}</div><div class="brett"><b>${n}</b><span>${t.length}</span></div></section>`; }
+    for (const [k, n] of [['buch', 'Bücher'], ['manga', 'Einzelne Mangas']]) { const t = e.filter(b => b.art === k); if (t.length) o += `<section class="fach"><div class="reihe" data-k="${k}">${t.map(b => ruecken(b)).join('')}</div><div class="brett"><b>${n}</b><span>${t.length}</span></div></section>`; }
   }
   ziel.innerHTML = o; bilderAn(ziel);
   [...ziel.querySelectorAll('.reihe')].pop()?.insertAdjacentHTML('beforeend', unten);
@@ -202,7 +194,6 @@ function sMehr() {
   <div class="karte"><h3>Sicherung</h3><p>Deine Sammlung liegt nur auf diesem Gerät. ${S.gesichert ? 'Zuletzt gesichert am ' + datum(S.gesichert) + '.' : '<b>Du hast noch keine Sicherung.</b>'}</p>
   <div class="knoepfe"><button class="knopf haupt" data-a="sichern" ${B.size ? '' : 'disabled'}>Sicherung speichern</button><button class="knopf" data-a="sicherungrein">Sicherung einlesen</button></div></div>
   <div class="karte"><h3>Wem gehört was?</h3><p class="leise klein">Die beiden Namen kannst du bei jedem Buch auswählen.</p><div class="zwei"><label>Name 1<input id="p0" value="${h(S.personen[0])}" maxlength="14"></label><label>Name 2<input id="p1" value="${h(S.personen[1])}" maxlength="14"></label></div></div>
-  <div class="karte"><h3>Regal fotografieren</h3><p>${lager.hol('br_key') || S.kiKarten ? 'Die Bilderkennung von Google ist eingerichtet.' : 'Dafür brauchst du einmalig einen kostenlosen Schlüssel von Google.'}</p><button class="knopf voll" style="margin-top:12px" data-a="kki">${lager.hol('br_key') || S.kiKarten ? 'Schlüssel ändern' : 'Einrichten'}</button></div>
   <p class="klein" style="padding:18px;color:var(--wandtext)">Buchdaten: Deutsche Nationalbibliothek und Open Library. Cover: Open Library.</p>`;
 }
 
@@ -213,13 +204,13 @@ function blatt(titel, html) {
   if (!d.open) { d.showModal(); history.pushState({ b: 1 }, ''); } d.scrollTop = 0; bilderAn(d);
 }
 const zu = () => { if (history.state?.b) history.back(); else schliess(); };
-function schliess() { stopp(); if (fundbild) { fundbild.ab?.abort(); fundbild = null; } $('#fest').open && $('#fest').close(); $('#scan').open && $('#scan').close(); $('#blatt').open && $('#blatt').close(); zeig(); coverHolen(); }
+function schliess() { stopp(); $('#fest').open && $('#fest').close(); $('#scan').open && $('#scan').close(); $('#blatt').open && $('#blatt').close(); zeig(); coverHolen(); }
 addEventListener('popstate', schliess);
 document.querySelectorAll('dialog').forEach(d => { d.addEventListener('cancel', e => { e.preventDefault(); d.id === 'fest' ? A.festzu() : zu(); }); d.addEventListener('click', e => { if (e.target === d && d.id === 'blatt') zu(); }); });
 
 function bBuch(b) {
   const r = R.get(b.rid), wahl = (f, o) => `<div class="wahl">${Object.entries(o).map(([k, n]) => `<button data-a="setz" data-id="${b.id}" data-f="${f}" data-v="${k}" aria-pressed="${String(b[f] ?? '') === k}">${h(n)}</button>`).join('')}</div>`;
-  blatt(name(b), `<div class="buch"><div>${bild(b)}<button class="knopf voll klein" style="margin-top:8px;padding:8px" data-a="foto" data-id="${b.id}">Eigenes Cover</button><button class="knopf voll klein" style="margin-top:8px;padding:8px" data-a="rueckeneins" data-id="${b.id}">Echter Rücken</button>${b.ruecken ? `<button class="knopf voll klein" style="margin-top:8px;padding:8px" data-a="rueckenweg" data-id="${b.id}">Foto entfernen</button>` : ''}</div><dl class="fakten">
+  blatt(name(b), `<div class="buch"><div>${bild(b)}<button class="knopf voll klein" style="margin-top:8px;padding:8px" data-a="foto" data-id="${b.id}">Eigenes Foto</button></div><dl class="fakten">
   ${[['Titel', b.rid && b.titel], ['Untertitel', b.unter], ['Autor', b.autor], ['Verlag', [b.verlag, b.jahr].filter(Boolean).join(', ')], ['Seiten', b.seiten], ['Genre', genre(b)], ['Ladenpreis', b.preis && euro(b.preis)], ['Steht', b.ort], ['ISBN', b.isbn]].filter(x => x[1]).map(x => `<dt>${x[0]}</dt><dd>${h(x[1])}</dd>`).join('')}</dl></div>
   <label>Gelesen?</label>${wahl('status', { neu: 'Noch nicht', lese: 'Lese ich', gelesen: 'Gelesen' })}
   ${b.status === 'lese' ? `<label>Ich bin auf Seite${b.seiten ? ' (von ' + b.seiten + ')' : ''}<input inputmode="numeric" data-e="seite" data-id="${b.id}" value="${h(b.seite)}"></label><button class="knopf voll" style="margin-top:10px" data-a="heutegelesen" data-id="${b.id}">Heute weitergelesen</button><p class="klein leise" style="margin-top:6px">Zuletzt gelesen ${tageSeit(b.leseAm || b.am) ? 'am ' + datum(b.leseAm || b.am) : 'heute'}</p>` : ''}
@@ -239,7 +230,7 @@ function bReihe(r) {
   <label>Diese Bände habe ich auch<input id="mehrb" inputmode="text" placeholder="z. B. 1-40, 43" autocomplete="off"></label><button class="knopf haupt voll" style="margin-top:10px" data-a="baendedazu" data-r="${r.id}">Ins Regal stellen</button>
   <label>Gelesen bis Band<input id="gelb" inputmode="numeric" autocomplete="off" placeholder="z. B. 30"></label><button class="knopf voll" style="margin-top:10px" data-a="gelesenbis" data-r="${r.id}">Als gelesen eintragen</button>
   <div class="zwei"><label>Genre${genreWahl(`id="rgenre" data-r="${r.id}"`, r.genre)}</label><label>Bezahlt pro Band<input id="rpreis" data-r="${r.id}" inputmode="decimal" autocomplete="off" placeholder="z. B. 5"></label></div><p class="klein leise" style="margin-top:6px">Deine ${da.size} Bände haben zusammen etwa ${euro(summe([...da.values()]))} gekostet.</p>
-  <div class="knoepfe"><button class="knopf" data-a="reihefrisch" data-r="${r.id}">Nach neuen Bänden schauen</button>${da.size ? `<button class="knopf" data-a="ruecken" data-r="${r.id}">Echte Buchrücken fotografieren</button>` : ''}<button class="knopf" data-a="reiheum" data-r="${r.id}">Reihe ändern</button></div>`);
+  <div class="knoepfe"><button class="knopf" data-a="reihefrisch" data-r="${r.id}">Nach neuen Bänden schauen</button><button class="knopf" data-a="reiheum" data-r="${r.id}">Reihe ändern</button></div>`);
 }
 const dBand = (r, n) => ({ ...(r.baende[n] || {}), autor: r.autor, art: r.art, reihe: r.name, band: n, verlag: r.verlag || '' });
 function bLuecke(r, n) {
@@ -249,8 +240,7 @@ function bLuecke(r, n) {
 }
 function bNeu() {
   blatt('Eintragen', `<label style="margin-top:0">Titel, Autor oder ISBN<input id="such" type="search" autocomplete="off" enterkeyhint="search"></label><button class="knopf haupt voll" style="margin-top:10px" data-a="suchen">${svg('lupe')}Buch suchen</button><div id="treffer" style="margin-top:12px"></div>
-  <button class="knopf voll" style="margin-top:16px" data-a="regalfoto">${svg('kamera')}Regal fotografieren</button>
-  <div class="knoepfe" style="margin-top:10px"><button class="knopf" data-a="reiheneu">${svg('stapel')}Ganze Reihe</button><button class="knopf" data-a="selbst">${svg('stift')}Selbst eintragen</button></div>`);
+  <div class="knoepfe"><button class="knopf" data-a="reiheneu">${svg('stapel')}Ganze Reihe</button><button class="knopf" data-a="selbst">${svg('stift')}Selbst eintragen</button></div>`);
 }
 let treffer = [];
 const zTreffer = (b, i) => { const d = doppelt(b); return `<div class="zeile">${bild({ ...b, id: 'x', rid: '', titel: b.titel || b.reihe })}<div><b>${h(b.reihe && b.band ? b.reihe + ' ' + b.band : b.titel)}</b><span class="klein leise">${h([b.autor, b.verlag, b.jahr].filter(Boolean).join(', '))}</span></div>${d && !d.wunsch ? '<span class="klein"><b>Hast du</b></span>' : `<button class="knopf" data-a="nimm" data-i="${i}">Dazu</button>`}</div>`; };
@@ -359,9 +349,8 @@ async function fundRein(wunsch) {
 
 /* ---------- Sicherung ---------- */
 async function sichern() {
-  const eig = {}, rue = {}, alsText = bl => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(bl); });
-  for (const b of B.values()) { if (b.eigen) { const bl = await bildBlob(b.id); if (bl) eig[b.id] = await alsText(bl); } if (b.ruecken) { const bl = await bildBlob(b.id + ':r'); if (bl) rue[b.id] = await alsText(bl); } }
-  const t = JSON.stringify({ app: 'buecherregal', v: 1, am: heuteIso(), buecher: [...B.values()], reihen: [...R.values()], einstellungen: S, fotos: eig, ruecken: rue }), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = 'Buecherregal ' + heuteIso() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3); S.gesichert = heuteIso(); await sichereS(); toast('Sicherung liegt in deinen Downloads'); zeig();
+  const eig = {}; for (const b of B.values()) if (b.eigen) { const bl = await new Promise(ok => { const r = db.transaction('bild').objectStore('bild').get(b.id); r.onsuccess = () => ok(r.result); }); if (bl) eig[b.id] = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(bl); }); }
+  const t = JSON.stringify({ app: 'buecherregal', v: 1, am: heuteIso(), buecher: [...B.values()], reihen: [...R.values()], einstellungen: S, fotos: eig }), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = 'Buecherregal ' + heuteIso() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3); S.gesichert = heuteIso(); await sichereS(); toast('Sicherung liegt in deinen Downloads'); zeig();
 }
 function datei(accept, f, kamera) { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.onchange = () => i.files[0] && f(i.files[0]); i.click(); }
 let einlesen;
@@ -374,11 +363,10 @@ async function uebernimm(ersetzen) {
   const d = einlesen; if (!d) return; einlesen = null; if (ersetzen) { await schreib(s => ['buch', 'reihe', 'bild'].forEach(n => s(n).clear())); B.clear(); R.clear(); bilder.clear(); }
   const plan = new Map(), reihen = [], neu = [], int = v => Number.isFinite(+v) && v !== null && v !== '' ? +v : null;
   for (const r of d.reihen) { const da = findeReihe(r.name); if (da) { plan.set(r.id, da.id); continue; } const n = { ...r, id: id(), name: String(r.name), bis: Math.min(int(r.bis) || 0, 999), baende: r.baende || {} }; plan.set(r.id, n.id); R.set(n.id, n); reihen.push(n); }
-  for (const b of d.buecher) { const rid = plan.get(b.rid) || '', n = { ...b, id: id(), rid, band: rid ? int(b.band) : null, seiten: int(b.seiten), preis: int(b.preis), jahr: int(b.jahr), sterne: int(b.sterne), bezahlt: int(b.bezahlt), isbn: isbn13(b.isbn), titel: String(b.titel || ''), autor: String(b.autor || ''), farbe: nurFarbe(b.farbe), cover: 0 }; delete n.eigen; delete n.ruecken; if (rid && !n.band) continue; if ([...B.values()].some(x => (n.isbn && x.isbn === n.isbn) || (rid && x.rid === rid && x.band === n.band))) continue; B.set(n.id, n); neu.push([n, d.fotos?.[b.id], d.ruecken?.[b.id], +b.ruecken]); }
+  for (const b of d.buecher) { const rid = plan.get(b.rid) || '', n = { ...b, id: id(), rid, band: rid ? int(b.band) : null, seiten: int(b.seiten), preis: int(b.preis), jahr: int(b.jahr), sterne: int(b.sterne), bezahlt: int(b.bezahlt), isbn: isbn13(b.isbn), titel: String(b.titel || ''), autor: String(b.autor || ''), farbe: nurFarbe(b.farbe), cover: 0 }; delete n.eigen; if (rid && !n.band) continue; if ([...B.values()].some(x => (n.isbn && x.isbn === n.isbn) || (rid && x.rid === rid && x.band === n.band))) continue; B.set(n.id, n); neu.push([n, d.fotos?.[b.id]]); }
   if (d.einstellungen?.personen?.length === 2 && ersetzen !== false) S.personen = d.einstellungen.personen.map(String);
   await schreib(s => { reihen.forEach(r => s('reihe').put(r, r.id)); neu.forEach(([b]) => s('buch').put(b, b.id)); s('kv').put(S, 'einstellungen'); });
   for (const [b, f] of neu) if (/^data:image\//.test(f || '')) { try { await setzeBild(b, await (await fetch(f)).blob()); b.eigen = 1; await sichere(b); } catch {} }
-  for (const [b, , r, v] of neu) if (/^data:image\//.test(r || '') && v > 0 && v < 2) { try { const bl = await (await fetch(r)).blob(); b.ruecken = v; await schreib(s => { s('bild').put(bl, b.id + ':r'); s('buch').put(b, b.id); }); } catch { delete b.ruecken; } }
   toast(neu.length + ' Bücher eingelesen'); offen() ? zu() : schliess();
 }
 
