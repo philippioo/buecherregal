@@ -79,5 +79,5 @@ const rueckenListe = r => { const v = parseInt($('#rvon').value, 10) || 0, b = p
 Object.assign(A, {
   ruecken: e => bRueckenReihe(R.get(e.dataset.r)), rfoto: e => { const r = R.get(e.dataset.r), l = rueckenListe(r); if (!l.length) return toast('In dem Bereich hast du keinen Band.'); if (l.length > 40) return toast('Höchstens 40 Bände pro Foto, sonst wird es unscharf.'); rueckenFoto(l); },
   rueckeneins: e => rueckenFoto([B.get(e.dataset.id)]), rneu: () => rueckenFoto(schnitt.liste), rweiter: sLinien, rzurueck: sEcken, rfertig: e => { e.disabled = true; rueckenFertig(); },
-  rueckenweg: async e => { const b = B.get(e.dataset.id); delete b.ruecken; bilder.delete(b.id + ':r'); await schreib(s => { s('bild').delete(b.id + ':r'); s('buch').put(b, b.id); }); toast('Wieder der gezeichnete Rücken'); bBuch(b); }
+  rueckenweg: async e => { const b = B.get(e.dataset.id); delete b.ruecken; bilder.delete(b.id + ':r'); await schreib(s => { s('bild').delete(b.id + ':r'); s('buch').put(b, b.id); }); toast('Wieder der gebaute Rücken'); bBuch(b); }
 });

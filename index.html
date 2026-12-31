@@ -31,6 +31,8 @@ main{min-height:100%;padding:calc(env(safe-area-inset-top) + 18px) 0 calc(env(sa
 .r b{font-size:13px;font-weight:800;font-stretch:70%;line-height:1;padding-top:4px}.r.neu::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:#fffaf3}
 .r.weg{opacity:.45}.r.leer{background:#0002;box-shadow:inset 0 0 0 1.5px #ffffff80;color:#fff;justify-content:flex-end}
 .reihe.gross{height:204px}.reihe.gross .r:not(.echt) i{max-height:150px}.r.echt{padding:0;border-radius:1px 1px 0 0}.r.echt span{display:block;width:100%;height:100%}.r.echt img{display:block;width:100%;height:100%;object-fit:fill}.r.echt::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0003,#fff2 14%,#fff0 40% 72%,#0004)}
+.r.mitbild{padding-bottom:0}.r .mot{order:3;position:relative;display:block;width:100%;height:54px;margin-top:6px;flex:none;overflow:hidden}.r .mot img{display:block;width:100%;height:100%;object-fit:cover}.r .mot::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--f),#0000 26%),linear-gradient(90deg,#0004,#fff2 16%,#fff0 40% 72%,#0005)}.r.mitbild i{max-height:96px}.r i small{font-size:10.5px;font-weight:500;opacity:.85;margin-block-start:7px;display:inline-block}
+.klebfuss{position:sticky;top:0;z-index:2;padding:12px 0;background:var(--papier)}.fund>button{flex:1;text-align:left;padding:0;min-height:48px}.fund>input{width:24px;height:24px;flex:none;accent-color:#7a4627}.schnipsel{flex:none;width:44px;height:92px;display:grid;place-items:center;overflow:hidden}.schnipsel canvas{display:block;max-width:44px;height:92px;border-radius:2px}.schnipsel.hochk{width:76px;height:240px}.schnipsel.hochk canvas{max-width:76px;height:240px}
 /* Buchrücken ausschneiden */
 .ecken{position:relative;margin:14px 0 0;touch-action:none;user-select:none}.ecken>canvas:first-child{display:block;width:100%;height:auto;max-height:none;border-radius:8px}.ecken svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ecken path{fill:#ffd34d2e;stroke:#ffd34d;stroke-width:3;vector-effect:non-scaling-stroke}
 .griff{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;touch-action:none}.griff::before{content:"";position:absolute;inset:14px;border-radius:50%;background:#ffd34d99;border:3px solid #fff;box-shadow:0 0 0 2px #0008}#lupe{position:absolute;z-index:3;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 12px #0009}
@@ -87,5 +89,5 @@ label{display:block;font-weight:600;font-size:15px;margin-top:14px}label input,l
 <div class="scanfuss" id="sfuss"></div></dialog>
 <dialog id="fest" aria-label="Reihe komplett"></dialog>
 <div id="toast" popover="manual" role="status"></div>
-<script src="dnb.js"></script><script src="app.js"></script><script src="ruecken.js"></script>
+<script src="dnb.js"></script><script src="app.js"></script><script src="ruecken.js"></script><script src="erkennen.js"></script>
 </body></html>
