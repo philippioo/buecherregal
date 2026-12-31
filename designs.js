@@ -18,7 +18,7 @@ const DESIGNS = [
 const istFarbe = (f, sonst) => /^#[0-9a-f]{6}$/i.test(f || '') ? f : sonst;
 function saubereDesign(d) {
   const v = DESIGNS[0], t = (x, y) => x && (FORMEN[x.form] || x.form === 'kein') ? T(x.form, String(x.name || '').slice(0, 20), istFarbe(x.fell, '#241e1c'), istFarbe(x.weiss, '#fbf6ee'), istFarbe(x.auge, '#f2c230')) : { ...y };
-  return { raum: Object.hasOwn(RAEUME, d?.raum) ? d.raum : v.raum, titel: String(d?.titel || 'Unser Regal').slice(0, 24), oben: t(d?.oben, v.oben), unten: t(d?.unten, v.unten) };
+  return { raum: Object.hasOwn(RAEUME, d?.raum) ? d.raum : v.raum, titel: String(d?.titel || 'Unser Regal').slice(0, 24), zeit: d?.zeit === 'aus' || Object.hasOwn(ZEITEN, d?.zeit) ? d.zeit : 'auto', oben: t(d?.oben, v.oben), unten: t(d?.unten, v.unten) };
 }
 const tierBild = t => FORMEN[t.form] ? FORMEN[t.form][1](`style="--fell:${t.fell};--weiss:${t.weiss};--auge:${t.auge}"`) : '';
 const tier = platz => tierBild(S.design[platz]);
@@ -30,6 +30,7 @@ function bDesign() {
   const d = S.design, ed = (p, n) => { const t = d[p], c = (k, l) => `<label>${l}<input type="color" data-tier="${p}" data-w="${k}" value="${t[k]}"></label>`; return `<h3 style="margin-top:26px">${n}</h3><div class="tiered"><div class="tierbild" id="b-${p}">${tierBild(t)}</div><div><label style="margin-top:0">Tier<select data-tier="${p}" data-w="form">${Object.entries(FORMEN).map(([k, x]) => `<option value="${k}" ${k === t.form ? 'selected' : ''}>${x[0]}</option>`).join('')}<option value="kein" ${t.form === 'kein' ? 'selected' : ''}>Kein Tier</option></select></label><label>Name<input data-tier="${p}" data-w="name" value="${h(t.name)}" maxlength="20" autocomplete="off"></label></div></div><div class="farben" ${t.form === 'kein' ? 'hidden' : ''}>${c('fell', 'Fell')}${c('weiss', 'Brust, Pfoten')}${c('auge', 'Augen')}</div>`; };
   blatt('Design', `<h3>Fertige Designs</h3><div class="kacheln">${DESIGNS.map((x, i) => kachel(x.raum, x.oben, x.name, `data-a="designwahl" data-i="${i}"`, gleich(x))).join('')}</div>
   <h3 style="margin-top:26px">Zimmer</h3><div class="kacheln">${Object.entries(RAEUME).map(([k, n]) => kachel(k, null, n, `data-a="raum" data-r="${k}"`, d.raum === k)).join('')}</div>
+  <h3 style="margin-top:26px">Jahreszeiten</h3><label style="margin-top:8px">Fenster und Deko<select id="dzeit"><option value="auto">Wechselt von allein</option>${Object.entries(ZEITEN).map(([k, n]) => `<option value="${k}" ${k === d.zeit ? 'selected' : ''}>Immer ${n}</option>`).join('')}<option value="aus" ${d.zeit === 'aus' ? 'selected' : ''}>Aus</option></select></label>
   <label style="margin-top:22px">Überschrift<input id="dtitel" value="${h(d.titel)}" maxlength="24" autocomplete="off"></label>
   ${ed('oben', 'Oben auf dem Regal')}${ed('unten', 'Unten im letzten Fach')}
   <button class="knopf haupt voll" style="margin-top:24px" data-a="zu">Fertig</button>`);
@@ -37,6 +38,6 @@ function bDesign() {
 const designNeu = () => { const d = $('#blatt'), y = d.scrollTop, k = [...d.querySelectorAll('.kacheln')].map(e => e.scrollLeft); sichereS(); designAn(); bDesign(); d.scrollTop = y; d.querySelectorAll('.kacheln').forEach((e, i) => e.scrollLeft = k[i]); };
 Object.assign(A, {
   design: bDesign, raum: e => { S.design.raum = e.dataset.r; designNeu(); },
-  designwahl: e => { const x = DESIGNS[e.dataset.i]; S.design = saubereDesign({ ...x, titel: S.design.titel }); designNeu(); }
+  designwahl: e => { const x = DESIGNS[e.dataset.i]; S.design = saubereDesign({ ...x, titel: S.design.titel, zeit: S.design.zeit }); designNeu(); }
 });
-document.addEventListener('input', e => { const { tier: p, w } = e.target.dataset; if (e.target.id === 'dtitel') { S.design.titel = e.target.value.trim() || 'Unser Regal'; sichereS(); } if (!p) return; const t = S.design[p]; t[w] = w === 'name' ? e.target.value.trim() : e.target.value; if (w === 'form') return designNeu(); if (w !== 'name') $('#b-' + p).innerHTML = tierBild(t); clearTimeout(designNeu.t); designNeu.t = setTimeout(sichereS, 250); });
+document.addEventListener('input', e => { const { tier: p, w } = e.target.dataset; if (e.target.id === 'dzeit') { S.design.zeit = e.target.value; sichereS(); } if (e.target.id === 'dtitel') { S.design.titel = e.target.value.trim() || 'Unser Regal'; sichereS(); } if (!p) return; const t = S.design[p]; t[w] = w === 'name' ? e.target.value.trim() : e.target.value; if (w === 'form') return designNeu(); if (w !== 'name') $('#b-' + p).innerHTML = tierBild(t); clearTimeout(designNeu.t); designNeu.t = setTimeout(sichereS, 250); });
