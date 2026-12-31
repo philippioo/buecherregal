@@ -146,7 +146,7 @@ function sRegal() {
   <button class="knopf voll" style="margin-top:10px" data-a="design">Design aussuchen</button><button class="knopf voll" style="margin-top:10px" data-a="sicherungrein">Sicherung einlesen</button></div>`;
   const gs = [...new Set(a.map(b => genre(b) || 'Ohne Genre'))].sort((x, y) => x.localeCompare(y, 'de')), z = genreF ? a.filter(b => (genre(b) || 'Ohne Genre') === genreF) : a, k = summe(z), [mahn, yuki] = yukiOben();
   return `<div class="wand"><div class="suchzeile">${svg('lupe')}<input class="suche" id="wort" type="search" placeholder="Titel, Autor oder Reihe" aria-label="Regal durchsuchen" value="${h(wort)}" autocomplete="off"></div>
-  <div class="chips">${Object.entries(FILTER).map(([k, n]) => `<button class="chip" data-a="filter" data-f="${k}" aria-pressed="${filter === k && !(genreF && k === 'alle')}">${n}</button>`).join('')}<select class="chip" id="genref" aria-label="Genre" ${genreF ? 'data-an' : ''}><option value="">Genre</option>${gs.map(g => `<option ${g === genreF ? 'selected' : ''}>${h(g)}</option>`).join('')}</select><button class="chip" data-a="ansicht">${S.ansicht === 'ruecken' ? 'Cover zeigen' : 'Buchrücken zeigen'}</button><button class="chip" data-a="regalbild">Als Bild teilen</button></div>${mahn}
+  <div class="chips">${Object.entries(FILTER).map(([k, n]) => `<button class="chip" data-a="filter" data-f="${k}" aria-pressed="${filter === k && !(genreF && k === 'alle')}">${n}</button>`).join('')}<select class="chip" id="genref" aria-label="Genre" ${genreF ? 'data-an' : ''}><option value="">Genre</option>${gs.map(g => `<option ${g === genreF ? 'selected' : ''}>${h(g)}</option>`).join('')}</select><button class="chip" data-a="griff">Zufallsbuch</button><button class="chip" data-a="ansicht">${S.ansicht === 'ruecken' ? 'Cover zeigen' : 'Buchrücken zeigen'}</button><button class="chip" data-a="regalbild">Als Bild teilen</button></div>${mahn}
   <div class="titel"><div><h1>${h(genreF || S.design.titel)}</h1><p>${anzahl(z.length)}${k ? '<br>für etwa ' + rund(k) : ''}</p></div>${ecke(yuki)}</div></div>${deck()}<div id="faecher"></div>`;
 }
 function faecher() {
@@ -165,7 +165,7 @@ function faecher() {
     for (const [k, n] of [['buch', 'Bücher'], ['manga', 'Einzelne Mangas']]) { const t = e.filter(b => b.art === k); if (t.length) o += `<section class="fach"><div class="reihe" data-k="${k}">${t.map(b => ruecken(b)).join('')}</div><div class="brett"><b>${n}</b><span>${t.length}</span></div></section>`; }
   }
   ziel.innerHTML = o; bilderAn(ziel);
-  [...ziel.querySelectorAll('.reihe')].pop()?.insertAdjacentHTML('beforeend', tier('unten'));
+  [...ziel.querySelectorAll('.reihe')].pop()?.insertAdjacentHTML('beforeend', tier('unten') && `<button class="tierknopf" data-a="griff" aria-label="${h(tierName('unten'))} ein Buch aussuchen lassen">${tier('unten')}</button>`);
 }
 function sFehlt() {
   const w = [...B.values()].filter(b => b.wunsch), l = [...R.values()].map(r => [r, fehlend(r)]).filter(x => x[1].length && vonReihe(x[0].id).length).sort((a, b) => a[1].length - b[1].length), n = l.reduce((s, x) => s + x[1].length, 0);
