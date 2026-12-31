@@ -30,6 +30,12 @@ const streu = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>
 const farbe = b => b.farbe || FARBEN[streu(schluessel(R.get(b.rid)?.name || b.reihe || b.titel)) % FARBEN.length];
 const hell = f => { const n = parseInt(f.slice(1), 16); return ((n >> 16) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000 > 150; };
 const stil = f => `--f:${f};--t:${hell(f) ? '#17130a' : '#fff'}`;
+const genre = b => (b.rid ? R.get(b.rid)?.genre : b.genre) || '';
+const kosten = b => b.bezahlt ?? b.preis ?? null;
+const summe = l => l.reduce((s, b) => s + (kosten(b) || 0), 0);
+const rund = n => n >= 100 ? zahlDe(Math.round(n)) + ' €' : euro(n);
+const anzahl = n => zahlDe(n) + (n === 1 ? ' Buch' : ' Bücher');
+const genreWahl = (attr, wert, leer = 'Noch keins') => `<select ${attr}><option value="">${leer}</option>${GENRES.map(g => `<option ${g === wert ? 'selected' : ''}>${h(g)}</option>`).join('')}</select>`;
 const mein = () => [...B.values()].filter(b => !b.wunsch);
 const vonReihe = rid => mein().filter(b => b.rid === rid).sort((a, b) => a.band - b.band);
 const name = b => { const r = R.get(b.rid); return r ? r.name + ' ' + b.band : b.titel || 'Ohne Titel'; };
@@ -40,6 +46,7 @@ function bereiche(t, max = 999) {
 }
 const doppelt = b => { const i = b.isbn && [...B.values()].find(x => x.isbn === b.isbn); if (i) return i; if (!b.band) return null; const r = findeReihe(b.reihe); return r ? [...B.values()].find(x => x.rid === r.id && x.band === b.band) : null; };
 const findeReihe = n => n && [...R.values()].find(r => schluessel(r.name) === schluessel(n) || (r.alias || []).includes(schluessel(n)));
+const betrag = s => { const m = s.trim().replace(/\s*€$/, '').match(/^\d{1,5}(?:[.,]\d{1,2})?$/); return m ? +m[0].replace(',', '.') : null; };
 let tt; function toast(t) { const e = $('#toast'); e.textContent = t; try { e.hidePopover(); } catch {} e.showPopover?.(); clearTimeout(tt); tt = setTimeout(() => { try { e.hidePopover(); } catch {} }, 3200); }
 const offline = () => navigator.onLine === false;
 const netzfehler = () => offline() ? 'Du bist gerade offline.' : 'Die Nationalbibliothek antwortet gerade nicht. Versuch es gleich noch mal.';
@@ -89,12 +96,17 @@ async function nachschlagen() {
   if (n) { toast(n === 1 ? '1 Buch nachgeschlagen' : n + ' Bücher nachgeschlagen'); zeig(); }
 }
 
+/* ---------- Deko ---------- */
+const katze = (f, a) => `<svg class="katze" aria-hidden="true" viewBox="0 0 118 62" style="fill:${f}"><path d="M14 60C8 38 30 25 55 27c11 0 19 3 25 6 0-9 2-17 4-22l7 8c4-1 9-1 13 0l6-9c3 8 3 17 1 24-3 11-12 15-19 16 2 5 6 7 11 10z"/><path d="M14 60C2 56 0 44 8 38c4-2 7 2 4 5-4 5 2 11 16 12l32 5z"/><g style="fill:none;stroke:${a};stroke-linecap:round"><path d="M30 34q7-5 15-5M27 42q9-6 19-6M58 29q7 1 12 5" stroke-width="3" opacity=".7"/><path d="M88 32q3 3 6 0M101 32q3 3 6 0" stroke-width="1.8"/></g><path d="M96 38h3l-1.5 2z" style="fill:${a}"/></svg>`;
+const dunkle = () => katze('var(--katze)', '#d9b48f'), rote = () => katze('#c98242', '#5f3415');
+const pflanze = `<svg class="pflanze" aria-hidden="true" viewBox="0 0 74 120" style="stroke:none"><path d="M37 88C36 60 30 40 14 26c-4 22 4 44 23 62" fill="#3f6b4a"/><path d="M37 88c1-34 9-56 25-70 6 26-4 52-25 70" fill="#4f8159"/><path d="M37 88C32 62 34 34 38 6c10 30 8 56-1 82" fill="#2f5539"/><path d="M37 88C24 78 12 74 2 76c8 14 22 18 35 12M37 88c13-12 25-14 35-10-10 14-22 16-35 10" fill="#467552"/><path d="M18 88h38l-5 32H23z" fill="#b9694a"/><path d="M18 88h38l-1 8H19z" fill="#9c5439"/></svg>`;
+
 /* ---------- Ansichten ---------- */
-let tab = 'regal', filter = 'alle', wort = '';
+let tab = 'regal', filter = 'alle', genreF = '', wort = '';
 const FILTER = { alle: 'Alles', manga: 'Mangas', buch: 'Bücher', neu: 'Ungelesen', lese: 'Lese ich', leih: 'Verliehen' };
-const passt = b => (filter === 'alle' || (filter === 'leih' ? !!b.leih : filter === 'manga' || filter === 'buch' ? b.art === filter : b.status === filter)) && (!wort || schluessel(name(b) + b.titel + b.autor + b.isbn + (b.ort || '')).includes(schluessel(wort)));
+const passt = b => (filter === 'alle' || (filter === 'leih' ? !!b.leih : filter === 'manga' || filter === 'buch' ? b.art === filter : b.status === filter)) && (!genreF || (genre(b) || 'Ohne Genre') === genreF) && (!wort || schluessel(name(b) + b.titel + b.autor + b.isbn + (b.ort || '') + genre(b)).includes(schluessel(wort)));
 const ruecken = (b, mitReihe) => {
-  const w = b.rid ? 27 : Math.max(26, Math.min(50, 20 + (b.seiten || 220) / 16)), ho = b.rid ? 122 : 112 + streu(b.id) % 26;
+  const w = b.rid ? 25 : Math.max(26, Math.min(46, 20 + (b.seiten || 220) / 18)), ho = b.rid ? 128 : 118 + streu(b.id) % 22;
   return `<button class="r ${b.status === 'neu' ? 'neu' : ''} ${b.leih ? 'weg' : ''}" data-a="buch" data-id="${b.id}" style="${stil(farbe(b))};width:${w}px;height:${ho}px" aria-label="${h(name(b))}"><i>${h(b.rid ? R.get(b.rid).name : b.titel)}</i>${b.band ? `<b>${b.band}</b>` : ''}</button>`;
 };
 function navi() {
@@ -108,13 +120,14 @@ function zeig() {
   seit.forEach(([k, l]) => { const e = m.querySelector(`.reihe[data-k="${k}"]`); if (e) e.scrollLeft = l; }); scrollTo(0, y);
 }
 function sRegal() {
-  const a = mein(); if (!a.length) return `<div class="kopf"><h1>Dein Regal ist leer</h1></div>
+  const a = mein(); if (!a.length) return `<div class="wand"><div class="titel"><div><h1>Unser Regal</h1><p>Noch ist es leer</p></div>${dunkle()}${pflanze}</div></div><div class="deck"></div><div class="fach"><div class="reihe">${rote()}</div><div class="brett"></div></div>
   <div class="karte"><h3>So füllst du es am schnellsten</h3><p>Mangareihen trägst du auf einen Schlag ein, zum Beispiel „One Piece, Band 1 bis 106“. Einzelne Bücher scannst du am Strichcode auf der Rückseite.</p>
   <div class="knoepfe"><button class="knopf haupt" data-a="reiheneu">${svg('stapel')}Ganze Reihe</button><button class="knopf" data-a="scan">${svg('scan')}Scannen</button></div>
   <button class="knopf voll" style="margin-top:10px" data-a="sicherungrein">Sicherung einlesen</button></div>`;
-  return `<div class="kopf"><h1>${zahlDe(a.length)} ${a.length === 1 ? 'Buch' : 'Bücher'}</h1></div>
-  <input class="suche" id="wort" type="search" placeholder="Titel, Autor oder Reihe" aria-label="Regal durchsuchen" value="${h(wort)}" autocomplete="off">
-  <div class="chips">${Object.entries(FILTER).map(([k, n]) => `<button class="chip" data-a="filter" data-f="${k}" aria-pressed="${filter === k}">${n}</button>`).join('')}<button class="chip" data-a="ansicht">${S.ansicht === 'ruecken' ? 'Cover zeigen' : 'Buchrücken zeigen'}</button></div><div id="faecher"></div>`;
+  const gs = [...new Set(a.map(b => genre(b) || 'Ohne Genre'))].sort((x, y) => x.localeCompare(y, 'de')), z = genreF ? a.filter(b => (genre(b) || 'Ohne Genre') === genreF) : a, k = summe(z);
+  return `<div class="wand"><div class="suchzeile">${svg('lupe')}<input class="suche" id="wort" type="search" placeholder="Titel, Autor oder Reihe" aria-label="Regal durchsuchen" value="${h(wort)}" autocomplete="off"></div>
+  <div class="chips">${Object.entries(FILTER).map(([k, n]) => `<button class="chip" data-a="filter" data-f="${k}" aria-pressed="${filter === k && !(genreF && k === 'alle')}">${n}</button>`).join('')}<select class="chip" id="genref" aria-label="Genre" ${genreF ? 'data-an' : ''}><option value="">Genre</option>${gs.map(g => `<option ${g === genreF ? 'selected' : ''}>${h(g)}</option>`).join('')}</select><button class="chip" data-a="ansicht">${S.ansicht === 'ruecken' ? 'Cover zeigen' : 'Buchrücken zeigen'}</button></div>
+  <div class="titel"><div><h1>${h(genreF || 'Unser Regal')}</h1><p>${anzahl(z.length)}${k ? '<br>für etwa ' + rund(k) : ''}</p></div>${dunkle()}${pflanze}</div></div><div class="deck"></div><div id="faecher"></div>`;
 }
 function faecher() {
   const ziel = $('#faecher'); if (!ziel) return; const a = mein().filter(passt); let o = '';
@@ -123,31 +136,38 @@ function faecher() {
   else {
     const reihen = [...new Set(a.filter(b => b.rid).map(b => b.rid))].map(i => R.get(i)).sort((x, y) => x.name.localeCompare(y.name, 'de'));
     for (const r of reihen) {
-      const da = new Map(a.filter(b => b.rid === r.id).map(b => [b.band, b])), ganz = filter === 'alle' && !wort || schluessel(r.name).includes(schluessel(wort)) && filter === 'alle', hab = vonReihe(r.id).length;
+      const da = new Map(a.filter(b => b.rid === r.id).map(b => [b.band, b])), ganz = filter === 'alle' && !wort && !genreF || schluessel(r.name).includes(schluessel(wort)) && filter === 'alle' && !genreF, hab = vonReihe(r.id).length;
       let s = ''; const bis = Math.max(r.bis, ...da.keys());
-      for (let i = 1; i <= bis; i++) s += da.has(i) ? ruecken(da.get(i)) : ganz ? `<button class="r leer" data-a="luecke" data-r="${r.id}" data-n="${i}" style="width:27px;height:122px" aria-label="${h(r.name)} ${i} fehlt"><b>${i}</b></button>` : '';
-      o += `<section class="fach"><button class="fachkopf" data-a="reihe" data-r="${r.id}"><b>${h(r.name)}</b><span>${hab >= bis ? 'komplett' : hab + ' von ' + bis}</span></button><div class="reihe" data-k="${r.id}">${s}</div><div class="brett"></div></section>`;
+      for (let i = 1; i <= bis; i++) s += da.has(i) ? ruecken(da.get(i)) : ganz ? `<button class="r leer" data-a="luecke" data-r="${r.id}" data-n="${i}" style="width:25px;height:128px" aria-label="${h(r.name)} ${i} fehlt"><b>${i}</b></button>` : '';
+      o += `<section class="fach"><div class="reihe" data-k="${r.id}">${s}</div><button class="brett" data-a="reihe" data-r="${r.id}"><b>${h(r.name)}</b><span>${hab >= bis ? 'komplett' : hab + ' von ' + bis}</span></button></section>`;
     }
     const e = a.filter(b => !b.rid).sort((x, y) => (x.autor || '').split(' ').pop().localeCompare((y.autor || '').split(' ').pop(), 'de'));
-    for (const [k, n] of [['buch', 'Bücher'], ['manga', 'Einzelne Mangas']]) { const t = e.filter(b => b.art === k); if (t.length) o += `<section class="fach"><div class="fachkopf"><b>${n}</b><span>${t.length}</span></div><div class="reihe" data-k="${k}">${t.map(b => ruecken(b)).join('')}</div><div class="brett"></div></section>`; }
+    for (const [k, n] of [['buch', 'Bücher'], ['manga', 'Einzelne Mangas']]) { const t = e.filter(b => b.art === k); if (t.length) o += `<section class="fach"><div class="reihe" data-k="${k}">${t.map(b => ruecken(b)).join('')}</div><div class="brett"><b>${n}</b><span>${t.length}</span></div></section>`; }
   }
   ziel.innerHTML = o; bilderAn(ziel);
+  [...ziel.querySelectorAll('.reihe')].pop()?.insertAdjacentHTML('beforeend', rote());
 }
 function sFehlt() {
   const w = [...B.values()].filter(b => b.wunsch), l = [...R.values()].map(r => [r, fehlend(r)]).filter(x => x[1].length && vonReihe(x[0].id).length).sort((a, b) => a[1].length - b[1].length), n = l.reduce((s, x) => s + x[1].length, 0);
   return `<div class="kopf"><h1>${n + w.length ? 'Das fehlt dir noch' : 'Dir fehlt nichts'}</h1><p>${n ? (n === 1 ? '1 Band' : zahlDe(n) + ' Bände') + ' in deinen Reihen' : 'Lücken in Reihen und Wünsche stehen hier.'}</p></div>
   ${n + w.length ? `<div style="padding:14px 18px 0"><button class="knopf haupt voll" data-a="teilen">${svg('teil')}Liste teilen</button></div>` : ''}
   ${w.length ? `<div class="karte"><h3>Wunschliste</h3><div>${w.map(b => `<div class="zeile">${bild(b)}<div><b>${h(name(b))}</b><span class="klein leise">${h([b.autor, b.preis && euro(b.preis)].filter(Boolean).join(', '))}</span></div><button class="knopf" data-a="gekauft" data-id="${b.id}">Gekauft</button><button class="zu" data-a="wunschweg" data-id="${b.id}" aria-label="Von der Wunschliste nehmen">${svg('zu')}</button></div>`).join('')}</div></div>` : ''}
-  ${l.map(([r, f]) => { const p = f.reduce((s, i) => s + (r.baende[i]?.preis || 0), 0); return `<button class="karte" style="display:block;width:calc(100% - 36px);text-align:left" data-a="reihe" data-r="${r.id}"><h3>${h(r.name)}</h3><p>Band ${kurz(f)}</p><p class="leise klein" style="margin-top:6px">${f.length === 1 ? '1 Band fehlt' : f.length + ' Bände fehlen'}${p ? ', neu etwa ' + euro(p) : ''}</p></button>`; }).join('')}`;
+  ${l.map(([r, f]) => { const p = f.reduce((s, i) => s + (r.baende[i]?.preis || 0), 0); return `<button class="karte" style="display:block;width:calc(100% - 36px);text-align:left" data-a="reihe" data-r="${r.id}"><h3>${h(r.name)}</h3><p>Band ${kurz(f)}</p><p class="leise klein" style="margin-top:6px">${f.length === 1 ? '1 Band fehlt' : f.length + ' Bände fehlen'}${p ? ', im Laden etwa ' + euro(p) : ''}</p></button>`; }).join('')}`;
+}
+function nachGenre(a) {
+  const m = new Map(); for (const b of a) { const g = genre(b) || 'Ohne Genre'; m.has(g) ? m.get(g).push(b) : m.set(g, [b]); }
+  const l = [...m].map(([g, l]) => ({ g, l, gel: l.filter(b => b.status === 'gelesen').length })).sort((x, y) => (x.g === 'Ohne Genre') - (y.g === 'Ohne Genre') || y.l.length - x.l.length), max = Math.max(...l.map(x => x.l.length)); return l.map(x => ({ ...x, max }));
 }
 function sMehr() {
-  const a = mein(), g = a.filter(b => b.status === 'gelesen'), wert = a.reduce((s, b) => s + (b.preis || 0), 0), mit = a.filter(b => b.preis).length, jahr = String(new Date().getFullYear()), leih = a.filter(b => b.leih), seiten = g.reduce((s, b) => s + (b.seiten || 0), 0);
+  const a = mein(), g = a.filter(b => b.status === 'gelesen'), mit = a.filter(b => kosten(b) !== null).length, jahr = String(new Date().getFullYear()), leih = a.filter(b => b.leih), seiten = g.reduce((s, b) => s + (b.seiten || 0), 0);
   const p = a.length ? Math.round(g.length / a.length * 100) : 0;
   const z = (n, t) => `<div><b>${n}</b><span class="klein leise">${t}</span></div>`;
   return `<div class="kopf"><h1>Überblick</h1></div>
   <div class="karte"><div class="zahlen">${z(zahlDe(a.filter(b => b.art === 'manga').length), 'Mangas')}${z(zahlDe(a.filter(b => b.art === 'buch').length), 'Bücher')}${z(zahlDe(g.filter(b => (b.gelesenAm || '').startsWith(jahr)).length), jahr + ' gelesen')}${z(zahlDe(seiten), 'Seiten gelesen')}</div>
   <p style="margin-top:18px"><b>${p} %</b> deiner Sammlung hast du gelesen</p><div class="balken"><i style="width:${p}%"></i></div>
-  ${mit ? `<p style="margin-top:16px">Alles neu zu kaufen würde etwa <b>${euro(wert)}</b> kosten.</p><p class="klein leise">Ladenpreise der Verlage, bekannt für ${mit} von ${a.length}. Gebraucht ist es meist weniger.</p>` : ''}</div>
+</div>
+  ${mit ? `<div class="karte"><h3>Was die Sammlung gekostet hat</h3><p class="gross">${rund(summe(a))}</p><p class="klein leise">${mit < a.length ? 'Preis bekannt bei ' + mit + ' von ' + a.length + ' Büchern. ' : ''}Es zählt der Ladenpreis, außer du trägst beim Buch oder bei der Reihe ein, was du bezahlt hast.</p></div>` : ''}
+  ${a.length ? `<div class="karte"><h3>Nach Genre</h3><div>${nachGenre(a).map(x => `<button class="genre" data-a="genre" data-g="${h(x.g)}"><span><b>${h(x.g)}</b><span>${anzahl(x.l.length)}${summe(x.l) ? ', ' + rund(summe(x.l)) : ''}</span></span><span class="balken"><i style="width:${x.l.length / x.max * 100}%"></i></span><small class="leise">${x.gel ? x.gel + ' gelesen' : 'noch nichts gelesen'}</small></button>`).join('')}</div></div>` : ''}
   ${leih.length ? `<div class="karte"><h3>Verliehen</h3><div>${leih.map(b => `<div class="zeile"><div><b>${h(name(b))}</b><span class="klein leise">an ${h(b.leih.wer)} seit ${datum(b.leih.seit)}</span></div><button class="knopf" data-a="zurueck" data-id="${b.id}">Ist zurück</button></div>`).join('')}</div></div>` : ''}
   <div class="karte"><h3>Sicherung</h3><p>Deine Sammlung liegt nur auf diesem Gerät. ${S.gesichert ? 'Zuletzt gesichert am ' + datum(S.gesichert) + '.' : '<b>Du hast noch keine Sicherung.</b>'}</p>
   <div class="knoepfe"><button class="knopf haupt" data-a="sichern" ${B.size ? '' : 'disabled'}>Sicherung speichern</button><button class="knopf" data-a="sicherungrein">Sicherung einlesen</button></div></div>
@@ -169,11 +189,12 @@ document.querySelectorAll('dialog').forEach(d => { d.addEventListener('cancel', 
 function bBuch(b) {
   const r = R.get(b.rid), wahl = (f, o) => `<div class="wahl">${Object.entries(o).map(([k, n]) => `<button data-a="setz" data-id="${b.id}" data-f="${f}" data-v="${k}" aria-pressed="${String(b[f] ?? '') === k}">${h(n)}</button>`).join('')}</div>`;
   blatt(name(b), `<div class="buch"><div>${bild(b)}<button class="knopf voll klein" style="margin-top:8px;padding:8px" data-a="foto" data-id="${b.id}">Eigenes Foto</button></div><dl class="fakten">
-  ${[['Titel', b.rid && b.titel], ['Untertitel', b.unter], ['Autor', b.autor], ['Verlag', [b.verlag, b.jahr].filter(Boolean).join(', ')], ['Seiten', b.seiten], ['Neupreis', b.preis && euro(b.preis)], ['Steht', b.ort], ['ISBN', b.isbn]].filter(x => x[1]).map(x => `<dt>${x[0]}</dt><dd>${h(x[1])}</dd>`).join('')}</dl></div>
+  ${[['Titel', b.rid && b.titel], ['Untertitel', b.unter], ['Autor', b.autor], ['Verlag', [b.verlag, b.jahr].filter(Boolean).join(', ')], ['Seiten', b.seiten], ['Genre', genre(b)], ['Ladenpreis', b.preis && euro(b.preis)], ['Steht', b.ort], ['ISBN', b.isbn]].filter(x => x[1]).map(x => `<dt>${x[0]}</dt><dd>${h(x[1])}</dd>`).join('')}</dl></div>
   <label>Gelesen?</label>${wahl('status', { neu: 'Noch nicht', lese: 'Lese ich', gelesen: 'Gelesen' })}
   ${b.status === 'lese' ? `<label>Ich bin auf Seite${b.seiten ? ' (von ' + b.seiten + ')' : ''}<input inputmode="numeric" data-e="seite" data-id="${b.id}" value="${h(b.seite)}"></label>` : ''}
   ${b.status === 'gelesen' ? `<div class="sterne" style="margin-top:8px" aria-label="Bewertung">${[1, 2, 3, 4, 5].map(i => `<button class="${(b.sterne || 0) >= i ? 'an' : ''}" data-a="stern" data-id="${b.id}" data-v="${i}" aria-label="${i} von 5 Sternen">★</button>`).join('')}</div>` : ''}
   <label>Gehört</label>${wahl('besitz', { 0: S.personen[0], 1: S.personen[1], 2: 'Uns beiden' })}
+  <div class="zwei"><label>Bezahlt in €<input inputmode="decimal" data-e="bezahlt" data-id="${b.id}" value="${b.bezahlt == null ? '' : String(b.bezahlt).replace('.', ',')}" placeholder="${b.preis ? h(euro(b.preis)) : ''}"></label><label>Genre${genreWahl(`data-e="genre" data-id="${b.id}"`, genre(b))}</label></div>${b.rid ? '<p class="klein leise" style="margin-top:6px">Das Genre gilt für die ganze Reihe.</p>' : ''}
   <label>Notiz<textarea data-e="notiz" data-id="${b.id}">${h(b.notiz)}</textarea></label>
   ${b.leih ? `<p class="hinweis" style="margin:16px 0 0">Verliehen an ${h(b.leih.wer)} seit ${datum(b.leih.seit)}</p>` : `<label>Verleihen an<input id="leihwer" placeholder="Name" autocomplete="off"></label>`}
   <div class="knoepfe">${b.leih ? `<button class="knopf haupt" data-a="zurueck" data-id="${b.id}">Ist zurück</button>` : `<button class="knopf" data-a="leihen" data-id="${b.id}">Verleihen</button>`}<button class="knopf" data-a="aendern" data-id="${b.id}">${svg('stift')}Ändern</button>${r ? `<button class="knopf" data-a="reihe" data-r="${r.id}">Zur Reihe</button>` : ''}<button class="knopf rot" data-a="weg" data-id="${b.id}">Aus dem Regal nehmen</button></div>`);
@@ -186,12 +207,13 @@ function bReihe(r) {
   ${f.length ? `<p style="margin-top:14px"><b>Es fehlt:</b> Band ${kurz(f)}</p>` : ''}
   <label>Diese Bände habe ich auch<input id="mehrb" inputmode="text" placeholder="z. B. 1-40, 43" autocomplete="off"></label><button class="knopf haupt voll" style="margin-top:10px" data-a="baendedazu" data-r="${r.id}">Ins Regal stellen</button>
   <label>Gelesen bis Band<input id="gelb" inputmode="numeric" autocomplete="off" placeholder="z. B. 30"></label><button class="knopf voll" style="margin-top:10px" data-a="gelesenbis" data-r="${r.id}">Als gelesen eintragen</button>
+  <div class="zwei"><label>Genre${genreWahl(`id="rgenre" data-r="${r.id}"`, r.genre)}</label><label>Bezahlt pro Band<input id="rpreis" data-r="${r.id}" inputmode="decimal" autocomplete="off" placeholder="z. B. 5"></label></div><p class="klein leise" style="margin-top:6px">Deine ${da.size} Bände haben zusammen etwa ${euro(summe([...da.values()]))} gekostet.</p>
   <div class="knoepfe"><button class="knopf" data-a="reihefrisch" data-r="${r.id}">Nach neuen Bänden schauen</button><button class="knopf" data-a="reiheum" data-r="${r.id}">Reihe ändern</button></div>`);
 }
 const dBand = (r, n) => ({ ...(r.baende[n] || {}), autor: r.autor, art: r.art, reihe: r.name, band: n, verlag: r.verlag || '' });
 function bLuecke(r, n) {
   const d = dBand(r, n), w = [...B.values()].find(b => b.wunsch && b.rid === r.id && b.band === n);
-  blatt(r.name + ' ' + n, `<p>${d.titel ? '„' + h(d.titel) + '“ ' : ''}steht noch nicht in deinem Regal.${d.preis ? ' Neu kostet der Band ' + euro(d.preis) + '.' : ''}</p>${d.isbn ? `<p class="leise klein" style="margin-top:6px">ISBN ${d.isbn}</p>` : ''}
+  blatt(r.name + ' ' + n, `<p>${d.titel ? '„' + h(d.titel) + '“ ' : ''}steht noch nicht in deinem Regal.${d.preis ? ' Im Laden kostet der Band ' + euro(d.preis) + '.' : ''}</p>${d.isbn ? `<p class="leise klein" style="margin-top:6px">ISBN ${d.isbn}</p>` : ''}
   <div class="knoepfe"><button class="knopf haupt" data-a="bandda" data-r="${r.id}" data-n="${n}">Habe ich</button>${w ? '<p class="hinweis" style="margin:0">Steht auf der Wunschliste</p>' : `<button class="knopf" data-a="bandwunsch" data-r="${r.id}" data-n="${n}">Auf die Wunschliste</button>`}<button class="knopf" data-a="reihe" data-r="${r.id}">Zur Reihe</button></div>`);
 }
 function bNeu() {
@@ -228,7 +250,7 @@ function bReiheBaende(t) {
 }
 async function reiheAnlegen(alle) {
   const t = neueReihe, z = alle ? Array.from({ length: t.bis }, (_, i) => i + 1) : bereiche($('#rb').value); if (!z.length) { toast('Trag ein, welche Bände du hast, z. B. 1-20.'); return $('#rb').focus(); }
-  const r = { id: id(), name: t.name, autor: t.autor || '', art: t.art || 'manga', baende: t.baende || {}, bis: Math.max(t.bis || 0, +($('#rbis')?.value || 0), t.bis ? 0 : z.at(-1)) };
+  const r = { id: id(), name: t.name, autor: t.autor || '', genre: t.genre || '', art: t.art || 'manga', baende: t.baende || {}, bis: Math.max(t.bis || 0, +($('#rbis')?.value || 0), t.bis ? 0 : z.at(-1)) };
   const bes = +($('#rbes [aria-pressed=true]').dataset.v), st = $('#rgel').checked ? 'gelesen' : 'neu'; await sichereReihe(r); await bandDazu(r, z, { besitz: bes, status: st });
   toast(z.length === 1 ? '1 Band steht im Regal' : z.length + ' Bände stehen im Regal'); zu();
 }
@@ -240,18 +262,18 @@ async function bandDazu(r, z, extra = {}) {
 /* Buch aus der Suche oder vom Scanner speichern; legt die Reihe an, wenn nötig */
 async function einstellen(d, wunsch, alt) {
   let rid = '';
-  if (d.reihe && d.band) { let r = findeReihe(d.reihe); if (!r) { r = { id: id(), name: d.reihe, autor: d.autor, art: d.art, baende: {}, bis: d.band, unbekannt: true }; await sichereReihe(r); reiheErgaenzen(r); } else if (d.band > r.bis) { r.bis = d.band; await sichereReihe(r); } rid = r.id; }
-  const b = { status: 'neu', besitz: 0, ...(alt || {}), id: alt?.id || id(), isbn: d.isbn || '', titel: d.titel || '', unter: d.unter || '', autor: d.autor || '', verlag: d.verlag || '', jahr: d.jahr || null, seiten: d.seiten || null, preis: d.preis || null, art: d.art || 'buch', rid, band: rid ? d.band : null, am: alt?.am || heuteIso() };
+  if (d.reihe && d.band) { let r = findeReihe(d.reihe); if (!r) { r = { id: id(), name: d.reihe, autor: d.autor, genre: d.genre || '', art: d.art, baende: {}, bis: d.band, unbekannt: true }; await sichereReihe(r); reiheErgaenzen(r); } else if (d.band > r.bis) { r.bis = d.band; await sichereReihe(r); } rid = r.id; }
+  const b = { status: 'neu', besitz: 0, ...(alt || {}), id: alt?.id || id(), isbn: d.isbn || '', titel: d.titel || '', unter: d.unter || '', autor: d.autor || '', verlag: d.verlag || '', jahr: d.jahr || null, seiten: d.seiten || null, preis: d.preis || null, genre: d.genre || alt?.genre || '', art: d.art || 'buch', rid, band: rid ? d.band : null, am: alt?.am || heuteIso() };
   delete b.offen; if (wunsch) b.wunsch = 1; else delete b.wunsch; await sichere(b); coverHolen(); return b;
 }
 async function reiheErgaenzen(r) {
-  try { const l = await sucheReihen(r.name), t = l.find(x => x.k === schluessel(r.name)); if (!t || !R.has(r.id)) return 0; const alt = r.bis; r.baende = { ...r.baende, ...t.baende }; r.bis = Math.max(r.bis, t.bis); r.autor ||= t.autor; delete r.unbekannt; await sichereReihe(r);
+  try { const l = await sucheReihen(r.name), t = l.find(x => x.k === schluessel(r.name)); if (!t || !R.has(r.id)) return 0; const alt = r.bis; r.baende = { ...r.baende, ...t.baende }; r.bis = Math.max(r.bis, t.bis); r.autor ||= t.autor; r.genre ||= t.genre; delete r.unbekannt; await sichereReihe(r);
     const fuell = vonReihe(r.id).filter(b => !b.isbn && r.baende[b.band]?.isbn); fuell.forEach(b => { const d = r.baende[b.band]; b.isbn = d.isbn; b.titel ||= d.titel; b.preis ||= d.preis; b.seiten ||= d.seiten; b.cover = 0; }); if (fuell.length) await sichere(...fuell);
     if (!offen()) zeig(); return r.bis - alt; } catch { return -1; }
 }
 function bAendern(b, neu) {
   const r = R.get(b.rid), f = (k, n, a = '') => `<label>${n}<input name="${k}" value="${h(b[k])}" ${a} autocomplete="off"></label>`;
-  blatt(neu ? 'Selbst eintragen' : 'Buch ändern', `<form id="form" data-id="${neu ? '' : b.id}">${f('titel', r ? 'Titel des Bandes' : 'Titel')}${f('autor', 'Autor')}<div class="zwei"><label>Reihe<input name="reihe" value="${h(r?.name)}" list="rl" autocomplete="off"></label>${f('band', 'Band', 'inputmode="numeric"')}${f('verlag', 'Verlag')}${f('jahr', 'Jahr', 'inputmode="numeric"')}${f('seiten', 'Seiten', 'inputmode="numeric"')}${f('preis', 'Preis in €', 'inputmode="decimal"')}</div>${f('ort', 'Wo steht es?', 'placeholder="z. B. Wohnzimmer, Regal 2"')}${f('isbn', 'ISBN', 'inputmode="numeric"')}
+  blatt(neu ? 'Selbst eintragen' : 'Buch ändern', `<form id="form" data-id="${neu ? '' : b.id}">${f('titel', r ? 'Titel des Bandes' : 'Titel')}${f('autor', 'Autor')}<div class="zwei"><label>Reihe<input name="reihe" value="${h(r?.name)}" list="rl" autocomplete="off"></label>${f('band', 'Band', 'inputmode="numeric"')}${f('verlag', 'Verlag')}${f('jahr', 'Jahr', 'inputmode="numeric"')}${f('seiten', 'Seiten', 'inputmode="numeric"')}${f('preis', 'Ladenpreis in €', 'inputmode="decimal"')}</div>${f('ort', 'Wo steht es?', 'placeholder="z. B. Wohnzimmer, Regal 2"')}${f('isbn', 'ISBN', 'inputmode="numeric"')}
   <label>Art<select name="art"><option value="buch" ${b.art === 'buch' ? 'selected' : ''}>Buch</option><option value="manga" ${b.art === 'manga' ? 'selected' : ''}>Manga</option></select></label><datalist id="rl">${[...R.values()].map(r => `<option value="${h(r.name)}">`).join('')}</datalist><button class="knopf haupt voll" style="margin-top:18px">Speichern</button></form>`);
 }
 document.addEventListener('submit', async e => {
@@ -319,7 +341,7 @@ async function uebernimm(ersetzen) {
   const d = einlesen; if (!d) return; einlesen = null; if (ersetzen) { await schreib(s => ['buch', 'reihe', 'bild'].forEach(n => s(n).clear())); B.clear(); R.clear(); bilder.clear(); }
   const plan = new Map(), reihen = [], neu = [], int = v => Number.isFinite(+v) && v !== null && v !== '' ? +v : null;
   for (const r of d.reihen) { const da = findeReihe(r.name); if (da) { plan.set(r.id, da.id); continue; } const n = { ...r, id: id(), name: String(r.name), bis: Math.min(int(r.bis) || 0, 999), baende: r.baende || {} }; plan.set(r.id, n.id); R.set(n.id, n); reihen.push(n); }
-  for (const b of d.buecher) { const rid = plan.get(b.rid) || '', n = { ...b, id: id(), rid, band: rid ? int(b.band) : null, seiten: int(b.seiten), preis: int(b.preis), jahr: int(b.jahr), sterne: int(b.sterne), isbn: isbn13(b.isbn), titel: String(b.titel || ''), autor: String(b.autor || ''), farbe: nurFarbe(b.farbe), cover: 0 }; delete n.eigen; if (rid && !n.band) continue; if ([...B.values()].some(x => (n.isbn && x.isbn === n.isbn) || (rid && x.rid === rid && x.band === n.band))) continue; B.set(n.id, n); neu.push([n, d.fotos?.[b.id]]); }
+  for (const b of d.buecher) { const rid = plan.get(b.rid) || '', n = { ...b, id: id(), rid, band: rid ? int(b.band) : null, seiten: int(b.seiten), preis: int(b.preis), jahr: int(b.jahr), sterne: int(b.sterne), bezahlt: int(b.bezahlt), isbn: isbn13(b.isbn), titel: String(b.titel || ''), autor: String(b.autor || ''), farbe: nurFarbe(b.farbe), cover: 0 }; delete n.eigen; if (rid && !n.band) continue; if ([...B.values()].some(x => (n.isbn && x.isbn === n.isbn) || (rid && x.rid === rid && x.band === n.band))) continue; B.set(n.id, n); neu.push([n, d.fotos?.[b.id]]); }
   if (d.einstellungen?.personen?.length === 2 && ersetzen !== false) S.personen = d.einstellungen.personen.map(String);
   await schreib(s => { reihen.forEach(r => s('reihe').put(r, r.id)); neu.forEach(([b]) => s('buch').put(b, b.id)); s('kv').put(S, 'einstellungen'); });
   for (const [b, f] of neu) if (/^data:image\//.test(f || '')) { try { await setzeBild(b, await (await fetch(f)).blob()); b.eigen = 1; await sichere(b); } catch {} }
@@ -328,7 +350,8 @@ async function uebernimm(ersetzen) {
 
 /* ---------- Tippen ---------- */
 const A = {
-  tab: e => { tab = e.dataset.t; scrollTo(0, 0); zeig(); }, filter: e => { filter = e.dataset.f; const l = $('.chips').scrollLeft; zeig(); $('.chips').scrollLeft = l; }, ansicht: () => { S.ansicht = S.ansicht === 'ruecken' ? 'cover' : 'ruecken'; sichereS(); zeig(); },
+  tab: e => { tab = e.dataset.t; scrollTo(0, 0); zeig(); }, filter: e => { filter = e.dataset.f; if (filter === 'alle') genreF = ''; const l = $('.chips').scrollLeft; zeig(); $('.chips').scrollLeft = l; }, ansicht: () => { S.ansicht = S.ansicht === 'ruecken' ? 'cover' : 'ruecken'; sichereS(); zeig(); },
+  genre: e => { genreF = e.dataset.g; filter = 'alle'; wort = ''; tab = 'regal'; scrollTo(0, 0); zeig(); },
   zu, scan: scannen, scanzu: zu, neu: bNeu, selbst: () => bAendern({ art: 'buch' }, 1), suchen, reiheneu: bReiheNeu, rsuchen, rnimm: e => bReiheBaende(reihentreffer[e.dataset.i]), rselbst: () => bReiheBaende({ name: $('#rname').value.trim(), bis: 0, baende: {} }),
   ranlegen: () => reiheAnlegen(false), ralle: () => reiheAnlegen(true), rbes: e => $('#rbes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e)),
   nimm: async e => { const d = treffer[e.dataset.i]; e.disabled = true; const b = await einstellen(d, false, doppelt(d)); toast(name(b) + ' steht im Regal'); e.replaceWith(Object.assign(document.createElement('b'), { textContent: 'Hast du', className: 'klein' })); },
@@ -358,7 +381,12 @@ const A = {
 document.addEventListener('click', e => { const k = e.target.closest('[data-a]'); if (k && !k.disabled) A[k.dataset.a]?.(k); });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const k = { such: 'suchen', rname: 'rsuchen', rb: 'ranlegen', mehrb: 'baendedazu', gelb: 'gelesenbis', tipp: 'scantipp2', leihwer: 'leihen' }[e.target.id]; if (k) { e.preventDefault(); $(`[data-a="${k}"]`)?.click(); } });
 let wt; document.addEventListener('input', e => { if (e.target.id === 'wort') { wort = e.target.value; clearTimeout(wt); wt = setTimeout(faecher, 160); } });
-document.addEventListener('change', e => { const t = e.target; if (t.id === 'serie') { S.serie = t.checked; sichereS(); } else if (t.id === 'p0' || t.id === 'p1') { S.personen[+t.id[1]] = t.value.trim() || ['Ich', 'Partner'][+t.id[1]]; sichereS(); } else if (t.dataset.e) { const b = B.get(t.dataset.id); if (!b) return; b[t.dataset.e] = t.dataset.e === 'seite' ? parseInt(t.value, 10) || '' : t.value.trim(); sichere(b); } });
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'serie') { S.serie = t.checked; sichereS(); } else if (t.id === 'p0' || t.id === 'p1') { S.personen[+t.id[1]] = t.value.trim() || ['Ich', 'Partner'][+t.id[1]]; sichereS(); } else if (t.id === 'genref') { genreF = t.value; const l = $('.chips').scrollLeft; zeig(); $('.chips').scrollLeft = l; }
+  else if (t.id === 'rgenre') { const r = R.get(t.dataset.r); r.genre = t.value; sichereReihe(r); toast('Gespeichert'); }
+  else if (t.id === 'rpreis') { const p = betrag(t.value), l = vonReihe(t.dataset.r); if (p === null) return t.value && toast('Trag einen Betrag ein, z. B. 5 oder 4,50.'); l.forEach(b => b.bezahlt = p); sichere(...l).then(() => { toast(l.length + ' Bände für je ' + euro(p)); if ($('#rpreis')) { const y = $('#blatt').scrollTop; bReihe(R.get(t.dataset.r)); $('#blatt').scrollTop = y; } }); }
+  else if (t.dataset.e) { const b = B.get(t.dataset.id); if (!b) return;
+    if (t.dataset.e === 'bezahlt') { const p = betrag(t.value); if (p === null && t.value.trim()) return toast('Trag einen Betrag ein, z. B. 5 oder 4,50.'); if (p === null) delete b.bezahlt; else b.bezahlt = p; return sichere(b); }
+    if (t.dataset.e === 'genre' && b.rid) { const r = R.get(b.rid); r.genre = t.value; return sichereReihe(r); } b[t.dataset.e] = t.dataset.e === 'seite' ? parseInt(t.value, 10) || '' : t.value.trim(); sichere(b); } });
 addEventListener('online', () => { nachschlagen(); coverHolen(); });
 
 (async () => {

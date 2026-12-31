@@ -19,6 +19,16 @@ function jahrAus(s) {
 }
 const nameDrehen = s => { const [a, b] = sauber(s).split(/,\s*/); return b ? b + ' ' + a : a || ''; };
 
+/* Genre aus der Sachgruppe (Dewey) oder dem Verlagslabel bei Mangas */
+const GENRES = ['Action', 'Abenteuer', 'Krimi & Mystery', 'Fantasy', 'Science-Fiction', 'Romantik', 'Comedy', 'Sport', 'Horror', 'Alltag & Drama', 'Geld & Wirtschaft', 'Psychologie', 'Gesellschaft & Politik', 'Geschichte', 'Wissen & Natur', 'Technik & Computer', 'Gesundheit', 'Kochen & Haushalt', 'Ratgeber', 'Kunst & Musik', 'Religion & Philosophie', 'Reise', 'Biografie', 'Roman', 'Kinderbuch', 'Sonstiges'];
+const LABEL = [[/^action/i, 'Action'], [/^(mystery|krimi|crime)/i, 'Krimi & Mystery'], [/^fantasy/i, 'Fantasy'], [/^(romance|romantic|love)/i, 'Romantik'], [/^(science.?fiction|sci-?fi)/i, 'Science-Fiction'], [/^(comedy|humou?r|fun)/i, 'Comedy'], [/^horror/i, 'Horror'], [/^adventure|^abenteuer/i, 'Abenteuer'], [/^(drama|slice of life)/i, 'Alltag & Drama'], [/^sports?$/i, 'Sport']];
+function genreAus(ddc, labels) {
+  for (const l of labels) for (const [r, g] of LABEL) if (r.test(l)) return g;
+  const z = (ddc.match(/^\d{3}/) || [''])[0], n = +z; if (!z || n === 741) return '';
+  const T = [[0, 9, 'Technik & Computer'], [10, 99, 'Wissen & Natur'], [100, 129, 'Religion & Philosophie'], [130, 139, 'Ratgeber'], [140, 149, 'Religion & Philosophie'], [150, 159, 'Psychologie'], [160, 299, 'Religion & Philosophie'], [330, 339, 'Geld & Wirtschaft'], [300, 399, 'Gesellschaft & Politik'], [500, 599, 'Wissen & Natur'], [610, 619, 'Gesundheit'], [640, 640, 'Kochen & Haushalt'], [641, 649, 'Kochen & Haushalt'], [650, 659, 'Geld & Wirtschaft'], [600, 699, 'Technik & Computer'], [790, 799, 'Sport'], [700, 789, 'Kunst & Musik'], [800, 899, 'Roman'], [910, 919, 'Reise'], [920, 929, 'Biografie'], [900, 999, 'Geschichte'], [400, 499, 'Wissen & Natur']];
+  return (T.find(([a, b]) => n >= a && n <= b) || [0, 0, ''])[2];
+}
+
 /* Ein MARC-Datensatz -> {isbn,titel,unter,autor,verlag,jahr,seiten,preis,art,reihe,band} */
 function lies(rec) {
   const felder = [...rec.children].filter(x => x.localName === 'datafield')
@@ -34,7 +44,7 @@ function lies(rec) {
   const o = {
     isbn, titel: w(t, 'a').replace(/^\[.*?\]\s*;\s*/, ''), unter: w(t, 'b'), autor: nameDrehen(w(alle('100')[0] || alle('700')[0], 'a')),
     verlag, jahr: jahrAus(w(alle('264')[0], 'c')), seiten: /Band|Bände/.test(umfang) ? null : seiten || null,
-    preis: preis ? +preis.replace(',', '.') : null, art, reihe: '', band: null,
+    preis: preis ? +preis.replace(',', '.') : null, art, genre: genreAus(w(alle('082')[0], 'a'), alle('490').map(f => w(f, 'a'))), reihe: '', band: null,
     digital: /online/i.test(umfang), schuber: /schuber|komplettpaket|\bbox\b/i.test(w(t, 'a')) || /Bände/.test(umfang)
   };
   const zahl = s => /episode|staffel|\d{4}/i.test(s) ? null : +((s || '').match(/\d+/) || [0])[0] || null;
@@ -96,8 +106,9 @@ function buendeln(roh, name) {
   for (const b of roh) {
     if (!b.band || !b.isbn || b.digital || !b.reihe) continue;
     const k = schluessel(b.reihe); if (!k) continue;
-    if (!m.has(k)) m.set(k, { namen: {}, autoren: {}, baende: {}, art: b.art });
+    if (!m.has(k)) m.set(k, { namen: {}, genres: {}, autoren: {}, baende: {}, art: b.art });
     const r = m.get(k); r.namen[b.reihe] = (r.namen[b.reihe] || 0) + 1; if (b.autor) r.autoren[b.autor] = (r.autoren[b.autor] || 0) + 1;
+    if (b.genre) r.genres[b.genre] = (r.genres[b.genre] || 0) + 1;
     const alt = r.baende[b.band];
     if (!alt || (b.jahr || 0) > (alt.jahr || 0)) r.baende[b.band] = { isbn: b.isbn, titel: b.titel || alt?.titel || '', preis: b.preis || alt?.preis || null, seiten: b.seiten || alt?.seiten || null, jahr: b.jahr, erst: Math.min(b.jahr || 9999, alt?.erst || 9999) };
     else { alt.erst = Math.min(alt.erst, b.jahr || 9999); alt.titel ||= b.titel; alt.preis ||= b.preis; }
@@ -106,7 +117,7 @@ function buendeln(roh, name) {
   const gross = s => (s.match(/\p{Lu}/gu) || []).length;
   return [...m.entries()].map(([k, r]) => {
     const da = Object.keys(r.baende).map(Number).filter(n => r.baende[n].erst <= heute || r.baende[n].erst === 9999);
-    return { k, name: Object.keys(r.namen).sort((a, b) => gross(b) - gross(a) || b.length - a.length)[0], autor: top(r.autoren), art: r.art, baende: r.baende, bis: da.length ? Math.max(...da) : 0, n: da.length };
+    return { k, name: Object.keys(r.namen).sort((a, b) => gross(b) - gross(a) || b.length - a.length)[0], autor: top(r.autoren), genre: top(r.genres), art: r.art, baende: r.baende, bis: da.length ? Math.max(...da) : 0, n: da.length };
   }).filter(r => r.n).sort((a, b) => (b.k === ziel) - (a.k === ziel) || b.n - a.n).slice(0, 12);
 }
 if (typeof module !== 'undefined') module.exports = { isbn13, jahrAus, schluessel, buendeln };
