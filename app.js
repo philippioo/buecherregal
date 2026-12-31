@@ -101,6 +101,28 @@ const oben = `<svg class="katze yuki" aria-hidden="true" viewBox="0 0 160 90"><g
 const unten = `<svg class="katze kyuubi" aria-hidden="true" viewBox="0 0 176 90"><path d="M42.1 88.4Q40.9 81.9 42 71.9L44.7 74.9Q44.5 68 47.8 58.5L50.4 62.4Q51.2 55 56.4 46.3L59.1 51.6Q62.2 45.4 69.7 38.5L70.1 43.1Q74.9 38.4 83.9 33.6L82.9 37.5Q88.4 32.5 98.2 29.3L96.6 35.1Q103.1 33.1 113.3 32.9L110.6 36Q117.5 34.9 127.5 37L123.9 40.1Q131.4 39.8 140.8 43.9L135.9 47.2Q142.4 49.5 150.3 55.9L145.7 57Q151 61 157 69.2L152.9 68.7Q158.7 73.4 163 82.6L157.1 81.9Q159.8 87.9 161.2 97.9L157.9 95.6V89H42z" style="fill:var(--fell);stroke:var(--kante)"/><path d="M96 46q9 5 10 15M112 45q9 6 9 16M127 51q8 6 7 15M88 53q7 5 8 13" fill="none" style="stroke:var(--strich)" stroke-width="1.800" stroke-linecap="round"/><path d="M108 57q5 5 3 13l-3-5q0 5-4 8 2-9 4-16" fill="#cfc6bd"/><path d="M166 66Q169.6 69.8 172.6 76.9L169 76Q168.8 81.7 165.2 88.8L163 85Q158.3 90.7 149.2 94.9L150 89H76C70 86 74 80 84 78Q89.8 74.3 99.8 71.3L98 75Q103.9 71.1 114 68.7L112 73Q117.2 67.3 127 63.1L126 69Q129.9 63.3 138.1 57.3L138 62C146 53 162 54 166 66z" style="fill:var(--fell);stroke:var(--kante)"/><path d="M92 84q18-1 32-6M112 85q20-1 34-9M138 82q12-3 19-11" fill="none" style="stroke:var(--strich)" stroke-width="1.800" stroke-linecap="round"/><path d="M18 58Q14.2 60.9 11.8 66.5L16 66Q13.8 70.9 14.9 77.2L19 74Q17.1 80.1 19.4 86.2L24 81L76 84Q76.4 78.9 80 73.1L82 77Q79.2 72.1 79.5 65.3L84 68Q77.2 65.8 72.1 59.2L79 58z" fill="#fbf6ee"/><path d="M27 71q2 6 7 9M68 71q-1 6-6 9M47 74v7" fill="none" stroke="#d8cdbf" stroke-width="1.500" stroke-linecap="round"/><path d="M21 89c-3-7 5-10 13-10s14 4 12 10zM49 89c-3-7 5-10 13-10s14 4 12 10z" fill="#fbf6ee" stroke="#d8cdbf"/><g transform="rotate(-6 47 52)"><path d="M23 16l-1.500-6 4 3.500M71 16l1.500-6-4 3.500" style="fill:var(--fell);stroke:var(--fell)" stroke-linejoin="round"/><path d="M20 53C20 46 22 40 25 36L23 15c0-3 2-4 4-2l13 12q7-1.800 14 0L67 13c2-2 4-1 4 2l-2 21c3 4 5 10 5 17l3 5-5 0 1 5-6-1C62 69 55 72 47 72S32 69 27 62l-6 1 1-5-5 0z" style="fill:var(--fell);stroke:var(--kante)"/><path d="M27 19l1 14 9-6.500zM67 19l-1 14-9-6.500z" fill="#7b5a55"/><path d="M28 32l2.500-9 1.500 7zM66 32l-2.500-9-1.500 7z" fill="#e9ddd0" opacity=".75"/><path d="M53 28c-6 5-9 12-11 19-9 1-15 9-10 15 6 7 24 7 30 0 4-6 0-13-7-14-2-6-1-13-2-20" fill="#fbf6ee"/><path d="M43.200 52q3.800-1.800 7.600 0-1 4-3.800 4.800-2.800-.8-3.800-4.800" fill="#e59b98"/><path d="M47 56.500V59q-3 3-6 1M47 59q3 3 6 1" fill="none" stroke="#6b5148" stroke-width="1.200" stroke-linecap="round"/><g class="zu2"><path d="M28.500 45q5 4.500 9.500 .5M57 45.500q4.500 4 9.500-.5" fill="none" stroke="#b9a99c" stroke-width="2" stroke-linecap="round"/></g><g class="wach"><ellipse cx="33" cy="45" rx="5.200" ry="4.200" style="fill:var(--fell)"/><ellipse cx="61.800" cy="45" rx="5.200" ry="4.200" style="fill:var(--fell)"/><ellipse cx="33.200" cy="45" rx="4.600" ry="3.900" fill="#f2c230"/><ellipse cx="61.600" cy="45" rx="4.600" ry="3.900" fill="#f2c230"/><ellipse cx="33.600" cy="45" rx="1.700" ry="3.300" fill="#15110f"/><ellipse cx="61.200" cy="45" rx="1.700" ry="3.300" fill="#15110f"/><path d="M31.800 43.500h.01M60 43.500h.01" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/></g><path d="M34 57l-17-2M34 60l-16 4M60 57l17-3M60 60l16 3" stroke="#fff" stroke-width=".8" opacity=".85" stroke-linecap="round"/></g></svg>`;
 const pflanze = `<svg class="pflanze" aria-hidden="true" viewBox="0 0 74 120" style="stroke:none"><path d="M37 88C36 60 30 40 14 26c-4 22 4 44 23 62" fill="#3f6b4a"/><path d="M37 88c1-34 9-56 25-70 6 26-4 52-25 70" fill="#4f8159"/><path d="M37 88C32 62 34 34 38 6c10 30 8 56-1 82" fill="#2f5539"/><path d="M37 88C24 78 12 74 2 76c8 14 22 18 35 12M37 88c13-12 25-14 35-10-10 14-22 16-35 10" fill="#467552"/><path d="M18 88h38l-5 32H23z" fill="#b9694a"/><path d="M18 88h38l-1 8H19z" fill="#9c5439"/></svg>`;
 
+/* ---------- Yuki und Kyuubi reagieren ---------- */
+function pruefeKomplett(rid) {
+  const r = R.get(rid); if (!r || r.unbekannt || r.bis < 2 || (r.gefeiert || 0) >= r.bis || fehlend(r).length) return;
+  r.gefeiert = r.bis; sichereReihe(r); setTimeout(() => feiern(r), 450);
+}
+let festZustand = false;
+function feiern(r) {
+  const d = $('#fest'); if (d.open) return; const f = ['#b3261e', '#f2c230', '#1f6b45', '#1f4e8c', '#c4570c', '#8c1d52'];
+  d.innerHTML = `<div class="konfetti" aria-hidden="true">${Array.from({ length: 46 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${f[i % 6]};animation-delay:${(i * 0.13 % 2.4).toFixed(2)}s;animation-duration:${(2.6 + i % 5 * .35).toFixed(2)}s;--d:${(i % 2 ? 1 : -1) * (12 + i % 7 * 6)}px"></i>`).join('')}</div>
+  <div class="festtext"><h2>${h(r.name)} ist komplett!</h2><p>Alle ${zahlDe(r.bis)} Bände stehen im Regal.</p></div>
+  <div class="party" aria-hidden="true"><div class="gast a"><u></u>${oben}</div><div class="gast b"><u></u>${unten}</div></div><div class="deck"></div>
+  <div class="festfuss"><button class="knopf haupt voll" data-a="festzu">Weiter</button></div>`;
+  d.showModal(); festZustand = !history.state?.b; if (festZustand) history.pushState({ b: 1 }, ''); navigator.vibrate?.([60, 60, 60, 60, 160]);
+}
+/* Yuki legt sich auf ein angefangenes Buch, wenn es eine Woche liegen bleibt */
+const tageSeit = s => s ? Math.round((new Date(heuteIso() + 'T12:00') - new Date(s + 'T12:00')) / 864e5) : 0;
+const liegtRum = () => mein().filter(b => b.status === 'lese').map(b => [b, tageSeit(b.leseAm || b.am)]).filter(x => x[1] >= 7).sort((x, y) => x[1] - y[1])[0];
+function yukiOben() {
+  const l = genreF || wort ? null : liegtRum(); if (!l) return ['', oben]; const [b, t] = l;
+  return [`<button class="mahnung" data-a="buch" data-id="${b.id}">Yuki liegt auf ${b.rid ? h(name(b)) : '„' + h(b.titel) + '“'}. Du hast seit ${t} Tagen nicht weitergelesen.</button>`, `<button class="draufyuki" data-a="buch" data-id="${b.id}" aria-label="${h(name(b))} öffnen">${oben}<span style="${stil(farbe(b))}">${h(name(b))}</span></button>`];
+}
+
 /* ---------- Ansichten ---------- */
 let tab = 'regal', filter = 'alle', genreF = '', wort = '';
 const FILTER = { alle: 'Alles', manga: 'Mangas', buch: 'Bücher', neu: 'Ungelesen', lese: 'Lese ich', leih: 'Verliehen' };
@@ -124,10 +146,10 @@ function sRegal() {
   <div class="karte"><h3>So füllst du es am schnellsten</h3><p>Mangareihen trägst du auf einen Schlag ein, zum Beispiel „One Piece, Band 1 bis 106“. Einzelne Bücher scannst du am Strichcode auf der Rückseite.</p>
   <div class="knoepfe"><button class="knopf haupt" data-a="reiheneu">${svg('stapel')}Ganze Reihe</button><button class="knopf" data-a="scan">${svg('scan')}Scannen</button></div>
   <button class="knopf voll" style="margin-top:10px" data-a="sicherungrein">Sicherung einlesen</button></div>`;
-  const gs = [...new Set(a.map(b => genre(b) || 'Ohne Genre'))].sort((x, y) => x.localeCompare(y, 'de')), z = genreF ? a.filter(b => (genre(b) || 'Ohne Genre') === genreF) : a, k = summe(z);
+  const gs = [...new Set(a.map(b => genre(b) || 'Ohne Genre'))].sort((x, y) => x.localeCompare(y, 'de')), z = genreF ? a.filter(b => (genre(b) || 'Ohne Genre') === genreF) : a, k = summe(z), [mahn, yuki] = yukiOben();
   return `<div class="wand"><div class="suchzeile">${svg('lupe')}<input class="suche" id="wort" type="search" placeholder="Titel, Autor oder Reihe" aria-label="Regal durchsuchen" value="${h(wort)}" autocomplete="off"></div>
-  <div class="chips">${Object.entries(FILTER).map(([k, n]) => `<button class="chip" data-a="filter" data-f="${k}" aria-pressed="${filter === k && !(genreF && k === 'alle')}">${n}</button>`).join('')}<select class="chip" id="genref" aria-label="Genre" ${genreF ? 'data-an' : ''}><option value="">Genre</option>${gs.map(g => `<option ${g === genreF ? 'selected' : ''}>${h(g)}</option>`).join('')}</select><button class="chip" data-a="ansicht">${S.ansicht === 'ruecken' ? 'Cover zeigen' : 'Buchrücken zeigen'}</button></div>
-  <div class="titel"><div><h1>${h(genreF || 'Unser Regal')}</h1><p>${anzahl(z.length)}${k ? '<br>für etwa ' + rund(k) : ''}</p></div>${oben}${pflanze}</div></div><div class="deck"></div><div id="faecher"></div>`;
+  <div class="chips">${Object.entries(FILTER).map(([k, n]) => `<button class="chip" data-a="filter" data-f="${k}" aria-pressed="${filter === k && !(genreF && k === 'alle')}">${n}</button>`).join('')}<select class="chip" id="genref" aria-label="Genre" ${genreF ? 'data-an' : ''}><option value="">Genre</option>${gs.map(g => `<option ${g === genreF ? 'selected' : ''}>${h(g)}</option>`).join('')}</select><button class="chip" data-a="ansicht">${S.ansicht === 'ruecken' ? 'Cover zeigen' : 'Buchrücken zeigen'}</button></div>${mahn}
+  <div class="titel"><div><h1>${h(genreF || 'Unser Regal')}</h1><p>${anzahl(z.length)}${k ? '<br>für etwa ' + rund(k) : ''}</p></div>${yuki}${pflanze}</div></div><div class="deck"></div><div id="faecher"></div>`;
 }
 function faecher() {
   const ziel = $('#faecher'); if (!ziel) return; const a = mein().filter(passt); let o = '';
@@ -176,22 +198,22 @@ function sMehr() {
 }
 
 /* ---------- Blätter ---------- */
-const offen = () => $('#blatt').open || $('#scan').open;
+const offen = () => $('#blatt').open || $('#scan').open || $('#fest').open;
 function blatt(titel, html) {
   const d = $('#blatt'); $('#binhalt').innerHTML = `<div class="bkopf"><h2>${h(titel)}</h2><button class="zu" data-a="zu" aria-label="Schließen">${svg('zu')}</button></div>` + html;
   if (!d.open) { d.showModal(); history.pushState({ b: 1 }, ''); } d.scrollTop = 0; bilderAn(d);
 }
 const zu = () => { if (history.state?.b) history.back(); else schliess(); };
-function schliess() { stopp(); $('#scan').open && $('#scan').close(); $('#blatt').open && $('#blatt').close(); zeig(); coverHolen(); }
+function schliess() { stopp(); $('#fest').open && $('#fest').close(); $('#scan').open && $('#scan').close(); $('#blatt').open && $('#blatt').close(); zeig(); coverHolen(); }
 addEventListener('popstate', schliess);
-document.querySelectorAll('dialog').forEach(d => { d.addEventListener('cancel', e => { e.preventDefault(); zu(); }); d.addEventListener('click', e => { if (e.target === d && d.id === 'blatt') zu(); }); });
+document.querySelectorAll('dialog').forEach(d => { d.addEventListener('cancel', e => { e.preventDefault(); d.id === 'fest' ? A.festzu() : zu(); }); d.addEventListener('click', e => { if (e.target === d && d.id === 'blatt') zu(); }); });
 
 function bBuch(b) {
   const r = R.get(b.rid), wahl = (f, o) => `<div class="wahl">${Object.entries(o).map(([k, n]) => `<button data-a="setz" data-id="${b.id}" data-f="${f}" data-v="${k}" aria-pressed="${String(b[f] ?? '') === k}">${h(n)}</button>`).join('')}</div>`;
   blatt(name(b), `<div class="buch"><div>${bild(b)}<button class="knopf voll klein" style="margin-top:8px;padding:8px" data-a="foto" data-id="${b.id}">Eigenes Foto</button></div><dl class="fakten">
   ${[['Titel', b.rid && b.titel], ['Untertitel', b.unter], ['Autor', b.autor], ['Verlag', [b.verlag, b.jahr].filter(Boolean).join(', ')], ['Seiten', b.seiten], ['Genre', genre(b)], ['Ladenpreis', b.preis && euro(b.preis)], ['Steht', b.ort], ['ISBN', b.isbn]].filter(x => x[1]).map(x => `<dt>${x[0]}</dt><dd>${h(x[1])}</dd>`).join('')}</dl></div>
   <label>Gelesen?</label>${wahl('status', { neu: 'Noch nicht', lese: 'Lese ich', gelesen: 'Gelesen' })}
-  ${b.status === 'lese' ? `<label>Ich bin auf Seite${b.seiten ? ' (von ' + b.seiten + ')' : ''}<input inputmode="numeric" data-e="seite" data-id="${b.id}" value="${h(b.seite)}"></label>` : ''}
+  ${b.status === 'lese' ? `<label>Ich bin auf Seite${b.seiten ? ' (von ' + b.seiten + ')' : ''}<input inputmode="numeric" data-e="seite" data-id="${b.id}" value="${h(b.seite)}"></label><button class="knopf voll" style="margin-top:10px" data-a="heutegelesen" data-id="${b.id}">Heute weitergelesen</button><p class="klein leise" style="margin-top:6px">Zuletzt gelesen ${tageSeit(b.leseAm || b.am) ? 'am ' + datum(b.leseAm || b.am) : 'heute'}</p>` : ''}
   ${b.status === 'gelesen' ? `<div class="sterne" style="margin-top:8px" aria-label="Bewertung">${[1, 2, 3, 4, 5].map(i => `<button class="${(b.sterne || 0) >= i ? 'an' : ''}" data-a="stern" data-id="${b.id}" data-v="${i}" aria-label="${i} von 5 Sternen">★</button>`).join('')}</div>` : ''}
   <label>Gehört</label>${wahl('besitz', { 0: S.personen[0], 1: S.personen[1], 2: 'Uns beiden' })}
   <div class="zwei"><label>Bezahlt in €<input inputmode="decimal" data-e="bezahlt" data-id="${b.id}" value="${b.bezahlt == null ? '' : String(b.bezahlt).replace('.', ',')}" placeholder="${b.preis ? h(euro(b.preis)) : ''}"></label><label>Genre${genreWahl(`data-e="genre" data-id="${b.id}"`, genre(b))}</label></div>${b.rid ? '<p class="klein leise" style="margin-top:6px">Das Genre gilt für die ganze Reihe.</p>' : ''}
@@ -257,17 +279,17 @@ async function reiheAnlegen(alle) {
 async function bandDazu(r, z, extra = {}) {
   const da = new Map([...B.values()].filter(b => b.rid === r.id).map(b => [b.band, b])), neu = [];
   for (const n of z) { const a = da.get(n); if (a && !a.wunsch) continue; if (a) { delete a.wunsch; neu.push(a); continue; } const d = dBand(r, n); neu.push({ id: id() + n, isbn: d.isbn || '', titel: d.titel || '', unter: '', autor: r.autor, verlag: '', jahr: d.jahr || null, seiten: d.seiten || null, preis: d.preis || null, art: r.art, rid: r.id, band: n, status: 'neu', besitz: 0, am: heuteIso(), ...extra }); }
-  if (neu.length) await sichere(...neu); if (Math.max(0, ...z) > r.bis) { r.bis = Math.max(...z); await sichereReihe(r); } return neu;
+  if (neu.length) await sichere(...neu); if (Math.max(0, ...z) > r.bis) { r.bis = Math.max(...z); await sichereReihe(r); } if (neu.length) pruefeKomplett(r.id); return neu;
 }
 /* Buch aus der Suche oder vom Scanner speichern; legt die Reihe an, wenn nötig */
 async function einstellen(d, wunsch, alt) {
   let rid = '';
   if (d.reihe && d.band) { let r = findeReihe(d.reihe); if (!r) { r = { id: id(), name: d.reihe, autor: d.autor, genre: d.genre || '', art: d.art, baende: {}, bis: d.band, unbekannt: true }; await sichereReihe(r); reiheErgaenzen(r); } else if (d.band > r.bis) { r.bis = d.band; await sichereReihe(r); } rid = r.id; }
   const b = { status: 'neu', besitz: 0, ...(alt || {}), id: alt?.id || id(), isbn: d.isbn || '', titel: d.titel || '', unter: d.unter || '', autor: d.autor || '', verlag: d.verlag || '', jahr: d.jahr || null, seiten: d.seiten || null, preis: d.preis || null, genre: d.genre || alt?.genre || '', art: d.art || 'buch', rid, band: rid ? d.band : null, am: alt?.am || heuteIso() };
-  delete b.offen; if (wunsch) b.wunsch = 1; else delete b.wunsch; await sichere(b); coverHolen(); return b;
+  delete b.offen; if (wunsch) b.wunsch = 1; else delete b.wunsch; await sichere(b); if (rid && !wunsch) pruefeKomplett(rid); coverHolen(); return b;
 }
 async function reiheErgaenzen(r) {
-  try { const l = await sucheReihen(r.name), t = l.find(x => x.k === schluessel(r.name)); if (!t || !R.has(r.id)) return 0; const alt = r.bis; r.baende = { ...r.baende, ...t.baende }; r.bis = Math.max(r.bis, t.bis); r.autor ||= t.autor; r.genre ||= t.genre; delete r.unbekannt; await sichereReihe(r);
+  try { const l = await sucheReihen(r.name), t = l.find(x => x.k === schluessel(r.name)); if (!t || !R.has(r.id)) return 0; const alt = r.bis; r.baende = { ...r.baende, ...t.baende }; r.bis = Math.max(r.bis, t.bis); r.autor ||= t.autor; r.genre ||= t.genre; delete r.unbekannt; await sichereReihe(r); pruefeKomplett(r.id);
     const fuell = vonReihe(r.id).filter(b => !b.isbn && r.baende[b.band]?.isbn); fuell.forEach(b => { const d = r.baende[b.band]; b.isbn = d.isbn; b.titel ||= d.titel; b.preis ||= d.preis; b.seiten ||= d.seiten; b.cover = 0; }); if (fuell.length) await sichere(...fuell);
     if (!offen()) zeig(); return r.bis - alt; } catch { return -1; }
 }
@@ -352,6 +374,8 @@ async function uebernimm(ersetzen) {
 const A = {
   tab: e => { tab = e.dataset.t; scrollTo(0, 0); zeig(); }, filter: e => { filter = e.dataset.f; if (filter === 'alle') genreF = ''; const l = $('.chips').scrollLeft; zeig(); $('.chips').scrollLeft = l; }, ansicht: () => { S.ansicht = S.ansicht === 'ruecken' ? 'cover' : 'ruecken'; sichereS(); zeig(); },
   genre: e => { genreF = e.dataset.g; filter = 'alle'; wort = ''; tab = 'regal'; scrollTo(0, 0); zeig(); },
+  festzu: () => { if (festZustand) zu(); else { $('#fest').close(); $('#blatt').open || $('#scan').open || zeig(); } },
+  heutegelesen: async e => { const b = B.get(e.dataset.id); b.leseAm = heuteIso(); await sichere(b); toast('Yuki lässt dich weiterlesen'); const y = $('#blatt').scrollTop; bBuch(b); $('#blatt').scrollTop = y; },
   zu, scan: scannen, scanzu: zu, neu: bNeu, selbst: () => bAendern({ art: 'buch' }, 1), suchen, reiheneu: bReiheNeu, rsuchen, rnimm: e => bReiheBaende(reihentreffer[e.dataset.i]), rselbst: () => bReiheBaende({ name: $('#rname').value.trim(), bis: 0, baende: {} }),
   ranlegen: () => reiheAnlegen(false), ralle: () => reiheAnlegen(true), rbes: e => $('#rbes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e)),
   nimm: async e => { const d = treffer[e.dataset.i]; e.disabled = true; const b = await einstellen(d, false, doppelt(d)); toast(name(b) + ' steht im Regal'); e.replaceWith(Object.assign(document.createElement('b'), { textContent: 'Hast du', className: 'klein' })); },
@@ -365,13 +389,13 @@ const A = {
   reihesich: async e => { const r = R.get(e.dataset.r), n = $('#uname').value.trim(), d = findeReihe(n); if (!n) return toast('Der Name fehlt.'); if (d && d !== r) return toast('So heißt schon eine andere Reihe.'); if (schluessel(n) !== schluessel(r.name)) r.alias = [...(r.alias || []), schluessel(r.name)]; r.name = n; r.bis = Math.max(0, ...vonReihe(r.id).map(b => b.band), Math.min(999, parseInt($('#ubis').value, 10) || 0)); await sichereReihe(r); toast('Gespeichert'); bReihe(r); },
   reiheweg: e => { const r = R.get(e.dataset.r); frag(`${r.name} mit ${vonReihe(r.id).length} Bänden löschen?`, 'Endgültig löschen', `data-a="reiheweg2" data-r="${r.id}"`); },
   reiheweg2: async e => { const r = R.get(e.dataset.r); for (const b of [...B.values()].filter(b => b.rid === r.id)) await loesche(b); R.delete(r.id); await schreib(s => s('reihe').delete(r.id)); toast('Reihe gelöscht'); zu(); },
-  setz: async e => { const b = B.get(e.dataset.id), f = e.dataset.f; b[f] = f === 'besitz' ? +e.dataset.v : e.dataset.v; if (f === 'status') { if (b.status === 'gelesen') b.gelesenAm = heuteIso(); else delete b.gelesenAm; } await sichere(b); const y = $('#blatt').scrollTop; bBuch(b); $('#blatt').scrollTop = y; },
+  setz: async e => { const b = B.get(e.dataset.id), f = e.dataset.f; b[f] = f === 'besitz' ? +e.dataset.v : e.dataset.v; if (f === 'status') { if (b.status === 'gelesen') b.gelesenAm = heuteIso(); else delete b.gelesenAm; if (b.status === 'lese') b.leseAm = heuteIso(); } await sichere(b); const y = $('#blatt').scrollTop; bBuch(b); $('#blatt').scrollTop = y; },
   stern: async e => { const b = B.get(e.dataset.id), v = +e.dataset.v; b.sterne = b.sterne === v ? 0 : v; await sichere(b); const y = $('#blatt').scrollTop; bBuch(b); $('#blatt').scrollTop = y; },
   leihen: async e => { const w = $('#leihwer').value.trim(); if (!w) { toast('Wem leihst du es?'); return $('#leihwer').focus(); } const b = B.get(e.dataset.id); b.leih = { wer: w, seit: heuteIso() }; await sichere(b); toast('Verliehen an ' + w); bBuch(b); },
   zurueck: async e => { const b = B.get(e.dataset.id); delete b.leih; await sichere(b); toast(name(b) + ' ist zurück'); $('#blatt').open ? bBuch(b) : zeig(); },
   aendern: e => bAendern(B.get(e.dataset.id)), weg: e => { const b = B.get(e.dataset.id); frag(name(b) + ' aus dem Regal nehmen?', 'Ja, entfernen', `data-a="weg2" data-id="${b.id}"`); }, weg2: async e => { const b = B.get(e.dataset.id); await loesche(b); toast('Entfernt'); zu(); },
   foto: e => { const b = B.get(e.dataset.id); datei('image/*', async f => { try { await setzeBild(b, f); b.eigen = 1; await sichere(b); bBuch(b); } catch { toast('Das Bild lässt sich nicht lesen.'); } }); },
-  gekauft: async e => { const b = B.get(e.dataset.id); delete b.wunsch; b.am = heuteIso(); await sichere(b); toast(name(b) + ' steht im Regal'); zeig(); }, wunschweg: async e => { await loesche(B.get(e.dataset.id)); zeig(); },
+  gekauft: async e => { const b = B.get(e.dataset.id); delete b.wunsch; b.am = heuteIso(); await sichere(b); pruefeKomplett(b.rid); toast(name(b) + ' steht im Regal'); zeig(); }, wunschweg: async e => { await loesche(B.get(e.dataset.id)); zeig(); },
   teilen: async () => { const w = [...B.values()].filter(b => b.wunsch && !b.rid).map(b => '- ' + [b.titel, b.autor].filter(Boolean).join(', ')), l = [...R.values()].filter(r => vonReihe(r.id).length || [...B.values()].some(b => b.rid === r.id)).map(r => [r, fehlend(r)]).filter(x => x[1].length).map(([r, f]) => `- ${r.name}: Band ${kurz(f)}`), t = 'Diese Bücher fehlen mir noch:\n' + [...w, ...l].join('\n'); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Liste kopiert'); } } catch (x) { if (x.name !== 'AbortError') toast('Teilen hat nicht geklappt.'); } },
   sichern, sicherungrein: () => datei('.json,application/json', lesSicherung), dazutun: () => uebernimm(false), ersetzen: () => uebernimm(true),
   fundda: () => fundRein(false), fundwunsch: () => fundRein(true), fundselbst: () => { const i = fund.leer; stopp(); $('#scan').close(); bAendern({ art: 'buch', isbn: i }, 1); },
@@ -386,7 +410,7 @@ document.addEventListener('change', e => { const t = e.target; if (t.id === 'ser
   else if (t.id === 'rpreis') { const p = betrag(t.value), l = vonReihe(t.dataset.r); if (p === null) return t.value && toast('Trag einen Betrag ein, z. B. 5 oder 4,50.'); l.forEach(b => b.bezahlt = p); sichere(...l).then(() => { toast(l.length + ' Bände für je ' + euro(p)); if ($('#rpreis')) { const y = $('#blatt').scrollTop; bReihe(R.get(t.dataset.r)); $('#blatt').scrollTop = y; } }); }
   else if (t.dataset.e) { const b = B.get(t.dataset.id); if (!b) return;
     if (t.dataset.e === 'bezahlt') { const p = betrag(t.value); if (p === null && t.value.trim()) return toast('Trag einen Betrag ein, z. B. 5 oder 4,50.'); if (p === null) delete b.bezahlt; else b.bezahlt = p; return sichere(b); }
-    if (t.dataset.e === 'genre' && b.rid) { const r = R.get(b.rid); r.genre = t.value; return sichereReihe(r); } b[t.dataset.e] = t.dataset.e === 'seite' ? parseInt(t.value, 10) || '' : t.value.trim(); sichere(b); } });
+    if (t.dataset.e === 'genre' && b.rid) { const r = R.get(b.rid); r.genre = t.value; return sichereReihe(r); } b[t.dataset.e] = t.dataset.e === 'seite' ? parseInt(t.value, 10) || '' : t.value.trim(); if (t.dataset.e === 'seite') b.leseAm = heuteIso(); sichere(b); } });
 addEventListener('online', () => { nachschlagen(); coverHolen(); });
 
 (async () => {
