@@ -97,11 +97,9 @@ async function nachschlagen() {
 }
 
 /* ---------- Deko ---------- */
-const oben = `<svg class="katze yuki" aria-hidden="true" viewBox="0 0 160 90"><g style="fill:var(--fell);stroke:var(--kante)"><path d="M20 89C5 88 1 74 9 66c4-4 11 0 8 6-3 5 1 9 9 9l18 8z"/><path d="M18 89C7 71 13 47 43 37c26-9 55-5 70 10 12 12 13 30 10 42z"/></g><path d="M21 89c-6-14-1-31 14-33 13 0 19 14 17 26l18 1c5 0 7 6 2 6z" fill="#fbf6ee"/><path d="M27 72c4-8 12-10 17-6" fill="none" stroke="#d8cdbf" stroke-width="1.6" stroke-linecap="round"/><path d="M96 89c-6-12-3-28 14-30 20-1 27 14 25 30z" fill="#fbf6ee"/><path d="M89 63c9 2 15 12 11 22-9-3-13-13-11-22" style="fill:var(--fell)"/><path d="M104 89c-3-6 3-9 10-9s12 4 10 9zM126 89c-2-6 3-9 9-9s12 4 10 9z" fill="#fbf6ee" stroke="#d8cdbf"/><path d="M99 45l-3-28c0-2 2-3 4-1l12 10c5-1.500 11-1.500 16 0l12-10c2-2 4-1 4 1l-3 28c0 14-10 21-21 21S99 59 99 45z" style="fill:var(--fell);stroke:var(--kante)"/><path d="M101 22l1 12 7-6zM139 22l-1 12-7-6z" fill="#7b5a55"/><path d="M120 27c-2 8-3 14-7 20-8 2-10 9-6 13 5 5 21 5 26 0 4-4 2-11-6-13-4-6-5-12-7-20" fill="#fbf6ee"/><ellipse cx="120" cy="63" rx="5" ry="3" style="fill:var(--fell)"/><path d="M116.200 50.500q3.800-1.800 7.600 0-1 4-3.800 4.800-2.800-.8-3.800-4.800" fill="#e59b98"/><path d="M120 55v2.500q-3 3-6 1M120 57.500q3 3 6 1" fill="none" stroke="#6b5148" stroke-width="1.200" stroke-linecap="round"/><g class="augen"><ellipse cx="109" cy="43.500" rx="4.600" ry="3.900" fill="#f2c230"/><ellipse cx="131" cy="43.500" rx="4.600" ry="3.900" fill="#f2c230"/><ellipse cx="109.300" cy="43.500" rx="1.700" ry="3.300" fill="#15110f"/><ellipse cx="130.700" cy="43.500" rx="1.700" ry="3.300" fill="#15110f"/><path d="M107.500 42h.01M129.500 42h.01" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/></g><path d="M106 55l-14-3M106 58l-13 2M134 55l14-3M134 58l13 2" stroke="#fff" stroke-width=".8" opacity=".8" stroke-linecap="round"/></svg>`;
-const unten = `<svg class="katze kyuubi" aria-hidden="true" viewBox="0 0 176 90"><path d="M42.1 88.4Q40.9 81.9 42 71.9L44.7 74.9Q44.5 68 47.8 58.5L50.4 62.4Q51.2 55 56.4 46.3L59.1 51.6Q62.2 45.4 69.7 38.5L70.1 43.1Q74.9 38.4 83.9 33.6L82.9 37.5Q88.4 32.5 98.2 29.3L96.6 35.1Q103.1 33.1 113.3 32.9L110.6 36Q117.5 34.9 127.5 37L123.9 40.1Q131.4 39.8 140.8 43.9L135.9 47.2Q142.4 49.5 150.3 55.9L145.7 57Q151 61 157 69.2L152.9 68.7Q158.7 73.4 163 82.6L157.1 81.9Q159.8 87.9 161.2 97.9L157.9 95.6V89H42z" style="fill:var(--fell);stroke:var(--kante)"/><path d="M96 46q9 5 10 15M112 45q9 6 9 16M127 51q8 6 7 15M88 53q7 5 8 13" fill="none" style="stroke:var(--strich)" stroke-width="1.800" stroke-linecap="round"/><path d="M108 57q5 5 3 13l-3-5q0 5-4 8 2-9 4-16" fill="#cfc6bd"/><path d="M166 66Q169.6 69.8 172.6 76.9L169 76Q168.8 81.7 165.2 88.8L163 85Q158.3 90.7 149.2 94.9L150 89H76C70 86 74 80 84 78Q89.8 74.3 99.8 71.3L98 75Q103.9 71.1 114 68.7L112 73Q117.2 67.3 127 63.1L126 69Q129.9 63.3 138.1 57.3L138 62C146 53 162 54 166 66z" style="fill:var(--fell);stroke:var(--kante)"/><path d="M92 84q18-1 32-6M112 85q20-1 34-9M138 82q12-3 19-11" fill="none" style="stroke:var(--strich)" stroke-width="1.800" stroke-linecap="round"/><path d="M18 58Q14.2 60.9 11.8 66.5L16 66Q13.8 70.9 14.9 77.2L19 74Q17.1 80.1 19.4 86.2L24 81L76 84Q76.4 78.9 80 73.1L82 77Q79.2 72.1 79.5 65.3L84 68Q77.2 65.8 72.1 59.2L79 58z" fill="#fbf6ee"/><path d="M27 71q2 6 7 9M68 71q-1 6-6 9M47 74v7" fill="none" stroke="#d8cdbf" stroke-width="1.500" stroke-linecap="round"/><path d="M21 89c-3-7 5-10 13-10s14 4 12 10zM49 89c-3-7 5-10 13-10s14 4 12 10z" fill="#fbf6ee" stroke="#d8cdbf"/><g transform="rotate(-6 47 52)"><path d="M23 16l-1.500-6 4 3.500M71 16l1.500-6-4 3.500" style="fill:var(--fell);stroke:var(--fell)" stroke-linejoin="round"/><path d="M20 53C20 46 22 40 25 36L23 15c0-3 2-4 4-2l13 12q7-1.800 14 0L67 13c2-2 4-1 4 2l-2 21c3 4 5 10 5 17l3 5-5 0 1 5-6-1C62 69 55 72 47 72S32 69 27 62l-6 1 1-5-5 0z" style="fill:var(--fell);stroke:var(--kante)"/><path d="M27 19l1 14 9-6.500zM67 19l-1 14-9-6.500z" fill="#7b5a55"/><path d="M28 32l2.500-9 1.500 7zM66 32l-2.500-9-1.500 7z" fill="#e9ddd0" opacity=".75"/><path d="M53 28c-6 5-9 12-11 19-9 1-15 9-10 15 6 7 24 7 30 0 4-6 0-13-7-14-2-6-1-13-2-20" fill="#fbf6ee"/><path d="M43.200 52q3.800-1.800 7.600 0-1 4-3.800 4.800-2.800-.8-3.800-4.800" fill="#e59b98"/><path d="M47 56.500V59q-3 3-6 1M47 59q3 3 6 1" fill="none" stroke="#6b5148" stroke-width="1.200" stroke-linecap="round"/><g class="zu2"><path d="M28.500 45q5 4.500 9.500 .5M57 45.500q4.500 4 9.500-.5" fill="none" stroke="#b9a99c" stroke-width="2" stroke-linecap="round"/></g><g class="wach"><ellipse cx="33" cy="45" rx="5.200" ry="4.200" style="fill:var(--fell)"/><ellipse cx="61.800" cy="45" rx="5.200" ry="4.200" style="fill:var(--fell)"/><ellipse cx="33.200" cy="45" rx="4.600" ry="3.900" fill="#f2c230"/><ellipse cx="61.600" cy="45" rx="4.600" ry="3.900" fill="#f2c230"/><ellipse cx="33.600" cy="45" rx="1.700" ry="3.300" fill="#15110f"/><ellipse cx="61.200" cy="45" rx="1.700" ry="3.300" fill="#15110f"/><path d="M31.800 43.500h.01M60 43.500h.01" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/></g><path d="M34 57l-17-2M34 60l-16 4M60 57l17-3M60 60l16 3" stroke="#fff" stroke-width=".8" opacity=".85" stroke-linecap="round"/></g></svg>`;
 const pflanze = `<svg class="pflanze" aria-hidden="true" viewBox="0 0 74 120" style="stroke:none"><path d="M37 88C36 60 30 40 14 26c-4 22 4 44 23 62" fill="#3f6b4a"/><path d="M37 88c1-34 9-56 25-70 6 26-4 52-25 70" fill="#4f8159"/><path d="M37 88C32 62 34 34 38 6c10 30 8 56-1 82" fill="#2f5539"/><path d="M37 88C24 78 12 74 2 76c8 14 22 18 35 12M37 88c13-12 25-14 35-10-10 14-22 16-35 10" fill="#467552"/><path d="M18 88h38l-5 32H23z" fill="#b9694a"/><path d="M18 88h38l-1 8H19z" fill="#9c5439"/></svg>`;
 
-/* ---------- Yuki und Kyuubi reagieren ---------- */
+/* ---------- Die Tiere reagieren ---------- */
 function pruefeKomplett(rid) {
   const r = R.get(rid); if (!r || r.unbekannt || r.bis < 2 || (r.gefeiert || 0) >= r.bis || fehlend(r).length) return;
   r.gefeiert = r.bis; sichereReihe(r); setTimeout(() => feiern(r), 450);
@@ -111,16 +109,16 @@ function feiern(r) {
   const d = $('#fest'); if (d.open) return; const f = ['#b3261e', '#f2c230', '#1f6b45', '#1f4e8c', '#c4570c', '#8c1d52'];
   d.innerHTML = `<div class="konfetti" aria-hidden="true">${Array.from({ length: 46 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${f[i % 6]};animation-delay:${(i * 0.13 % 2.4).toFixed(2)}s;animation-duration:${(2.6 + i % 5 * .35).toFixed(2)}s;--d:${(i % 2 ? 1 : -1) * (12 + i % 7 * 6)}px"></i>`).join('')}</div>
   <div class="festtext"><h2>${h(r.name)} ist komplett!</h2><p>Alle ${zahlDe(r.bis)} Bände stehen im Regal.</p></div>
-  <div class="party" aria-hidden="true"><div class="gast a"><u></u>${oben}</div><div class="gast b"><u></u>${unten}</div></div><div class="deck"></div>
+  <div class="party" aria-hidden="true">${['oben', 'unten'].filter(p => S.design[p].form !== 'kein').map((p, i) => `<div class="gast ${i ? 'b' : 'a'} g-${S.design[p].form}"><u></u>${tier(p)}</div>`).join('')}</div><div class="deck"></div>
   <div class="festfuss"><button class="knopf haupt voll" data-a="festzu">Weiter</button></div>`;
   d.showModal(); festZustand = !history.state?.b; if (festZustand) history.pushState({ b: 1 }, ''); navigator.vibrate?.([60, 60, 60, 60, 160]);
 }
-/* Yuki legt sich auf ein angefangenes Buch, wenn es eine Woche liegen bleibt */
+/* Das obere Tier legt sich auf ein angefangenes Buch, wenn es eine Woche liegen bleibt */
 const tageSeit = s => s ? Math.round((new Date(heuteIso() + 'T12:00') - new Date(s + 'T12:00')) / 864e5) : 0;
 const liegtRum = () => mein().filter(b => b.status === 'lese').map(b => [b, tageSeit(b.leseAm || b.am)]).filter(x => x[1] >= 7).sort((x, y) => x[1] - y[1])[0];
 function yukiOben() {
-  const l = genreF || wort ? null : liegtRum(); if (!l) return ['', oben]; const [b, t] = l;
-  return [`<button class="mahnung" data-a="buch" data-id="${b.id}">Yuki liegt auf ${b.rid ? h(name(b)) : '„' + h(b.titel) + '“'}. Du hast seit ${t} Tagen nicht weitergelesen.</button>`, `<button class="draufyuki" data-a="buch" data-id="${b.id}" aria-label="${h(name(b))} öffnen">${oben}<span style="${stil(farbe(b))}">${h(name(b))}</span></button>`];
+  const l = genreF || wort ? null : liegtRum(); if (!l) return ['', tier('oben')]; const [b, t] = l, wer = tierName('oben'), was = b.rid ? h(name(b)) : '„' + h(b.titel) + '“';
+  return [`<button class="mahnung" data-a="buch" data-id="${b.id}">${wer ? h(wer) + ' liegt auf ' + was + '. Du hast seit ' + t + ' Tagen nicht weitergelesen.' : was + ' liegt seit ' + t + ' Tagen herum. Lies doch mal weiter.'}</button>`, `<button class="draufyuki" data-a="buch" data-id="${b.id}" aria-label="${h(name(b))} öffnen">${tier('oben')}<span style="${stil(farbe(b))}">${h(name(b))}</span></button>`];
 }
 
 /* ---------- Ansichten ---------- */
@@ -142,14 +140,14 @@ function zeig() {
   seit.forEach(([k, l]) => { const e = m.querySelector(`.reihe[data-k="${k}"]`); if (e) e.scrollLeft = l; }); scrollTo(0, y);
 }
 function sRegal() {
-  const a = mein(); if (!a.length) return `<div class="wand"><div class="titel"><div><h1>Unser Regal</h1><p>Noch ist es leer</p></div>${oben}${pflanze}</div></div><div class="deck"></div><div class="fach"><div class="reihe">${unten}</div><div class="brett"></div></div>
+  const a = mein(); if (!a.length) return `<div class="wand"><div class="titel"><div><h1>${h(S.design.titel)}</h1><p>Noch ist es leer</p></div>${tier('oben')}${pflanze}</div></div><div class="deck"></div><div class="fach"><div class="reihe">${tier('unten')}</div><div class="brett"></div></div>
   <div class="karte"><h3>So füllst du es am schnellsten</h3><p>Mangareihen trägst du auf einen Schlag ein, zum Beispiel „One Piece, Band 1 bis 106“. Einzelne Bücher scannst du am Strichcode auf der Rückseite.</p>
   <div class="knoepfe"><button class="knopf haupt" data-a="reiheneu">${svg('stapel')}Ganze Reihe</button><button class="knopf" data-a="scan">${svg('scan')}Scannen</button></div>
-  <button class="knopf voll" style="margin-top:10px" data-a="sicherungrein">Sicherung einlesen</button></div>`;
+  <button class="knopf voll" style="margin-top:10px" data-a="design">Design aussuchen</button><button class="knopf voll" style="margin-top:10px" data-a="sicherungrein">Sicherung einlesen</button></div>`;
   const gs = [...new Set(a.map(b => genre(b) || 'Ohne Genre'))].sort((x, y) => x.localeCompare(y, 'de')), z = genreF ? a.filter(b => (genre(b) || 'Ohne Genre') === genreF) : a, k = summe(z), [mahn, yuki] = yukiOben();
   return `<div class="wand"><div class="suchzeile">${svg('lupe')}<input class="suche" id="wort" type="search" placeholder="Titel, Autor oder Reihe" aria-label="Regal durchsuchen" value="${h(wort)}" autocomplete="off"></div>
   <div class="chips">${Object.entries(FILTER).map(([k, n]) => `<button class="chip" data-a="filter" data-f="${k}" aria-pressed="${filter === k && !(genreF && k === 'alle')}">${n}</button>`).join('')}<select class="chip" id="genref" aria-label="Genre" ${genreF ? 'data-an' : ''}><option value="">Genre</option>${gs.map(g => `<option ${g === genreF ? 'selected' : ''}>${h(g)}</option>`).join('')}</select><button class="chip" data-a="ansicht">${S.ansicht === 'ruecken' ? 'Cover zeigen' : 'Buchrücken zeigen'}</button></div>${mahn}
-  <div class="titel"><div><h1>${h(genreF || 'Unser Regal')}</h1><p>${anzahl(z.length)}${k ? '<br>für etwa ' + rund(k) : ''}</p></div>${yuki}${pflanze}</div></div><div class="deck"></div><div id="faecher"></div>`;
+  <div class="titel"><div><h1>${h(genreF || S.design.titel)}</h1><p>${anzahl(z.length)}${k ? '<br>für etwa ' + rund(k) : ''}</p></div>${yuki}${pflanze}</div></div><div class="deck"></div><div id="faecher"></div>`;
 }
 function faecher() {
   const ziel = $('#faecher'); if (!ziel) return; const a = mein().filter(passt); let o = '';
@@ -167,7 +165,7 @@ function faecher() {
     for (const [k, n] of [['buch', 'Bücher'], ['manga', 'Einzelne Mangas']]) { const t = e.filter(b => b.art === k); if (t.length) o += `<section class="fach"><div class="reihe" data-k="${k}">${t.map(b => ruecken(b)).join('')}</div><div class="brett"><b>${n}</b><span>${t.length}</span></div></section>`; }
   }
   ziel.innerHTML = o; bilderAn(ziel);
-  [...ziel.querySelectorAll('.reihe')].pop()?.insertAdjacentHTML('beforeend', unten);
+  [...ziel.querySelectorAll('.reihe')].pop()?.insertAdjacentHTML('beforeend', tier('unten'));
 }
 function sFehlt() {
   const w = [...B.values()].filter(b => b.wunsch), l = [...R.values()].map(r => [r, fehlend(r)]).filter(x => x[1].length && vonReihe(x[0].id).length).sort((a, b) => a[1].length - b[1].length), n = l.reduce((s, x) => s + x[1].length, 0);
@@ -191,6 +189,7 @@ function sMehr() {
   ${mit ? `<div class="karte"><h3>Was die Sammlung gekostet hat</h3><p class="gross">${rund(summe(a))}</p><p class="klein leise">${mit < a.length ? 'Preis bekannt bei ' + mit + ' von ' + a.length + ' Büchern. ' : ''}Es zählt der Ladenpreis, außer du trägst beim Buch oder bei der Reihe ein, was du bezahlt hast.</p></div>` : ''}
   ${a.length ? `<div class="karte"><h3>Nach Genre</h3><div>${nachGenre(a).map(x => `<button class="genre" data-a="genre" data-g="${h(x.g)}"><span><b>${h(x.g)}</b><span>${anzahl(x.l.length)}${summe(x.l) ? ', ' + rund(summe(x.l)) : ''}</span></span><span class="balken"><i style="width:${x.l.length / x.max * 100}%"></i></span><small class="leise">${x.gel ? x.gel + ' gelesen' : 'noch nichts gelesen'}</small></button>`).join('')}</div></div>` : ''}
   ${leih.length ? `<div class="karte"><h3>Verliehen</h3><div>${leih.map(b => `<div class="zeile"><div><b>${h(name(b))}</b><span class="klein leise">an ${h(b.leih.wer)} seit ${datum(b.leih.seit)}</span></div><button class="knopf" data-a="zurueck" data-id="${b.id}">Ist zurück</button></div>`).join('')}</div></div>` : ''}
+  <div class="karte"><h3>Design</h3><p>Such dir ein Zimmer aus und setz deine eigenen Tiere ins Regal.</p><button class="knopf voll" style="margin-top:12px" data-a="design">Design ändern</button></div>
   <div class="karte"><h3>Sicherung</h3><p>Deine Sammlung liegt nur auf diesem Gerät. ${S.gesichert ? 'Zuletzt gesichert am ' + datum(S.gesichert) + '.' : '<b>Du hast noch keine Sicherung.</b>'}</p>
   <div class="knoepfe"><button class="knopf haupt" data-a="sichern" ${B.size ? '' : 'disabled'}>Sicherung speichern</button><button class="knopf" data-a="sicherungrein">Sicherung einlesen</button></div></div>
   <div class="karte"><h3>Wem gehört was?</h3><p class="leise klein">Die beiden Namen kannst du bei jedem Buch auswählen.</p><div class="zwei"><label>Name 1<input id="p0" value="${h(S.personen[0])}" maxlength="14"></label><label>Name 2<input id="p1" value="${h(S.personen[1])}" maxlength="14"></label></div></div>
@@ -365,6 +364,7 @@ async function uebernimm(ersetzen) {
   for (const r of d.reihen) { const da = findeReihe(r.name); if (da) { plan.set(r.id, da.id); continue; } const n = { ...r, id: id(), name: String(r.name), bis: Math.min(int(r.bis) || 0, 999), baende: r.baende || {} }; plan.set(r.id, n.id); R.set(n.id, n); reihen.push(n); }
   for (const b of d.buecher) { const rid = plan.get(b.rid) || '', n = { ...b, id: id(), rid, band: rid ? int(b.band) : null, seiten: int(b.seiten), preis: int(b.preis), jahr: int(b.jahr), sterne: int(b.sterne), bezahlt: int(b.bezahlt), isbn: isbn13(b.isbn), titel: String(b.titel || ''), autor: String(b.autor || ''), farbe: nurFarbe(b.farbe), cover: 0 }; delete n.eigen; if (rid && !n.band) continue; if ([...B.values()].some(x => (n.isbn && x.isbn === n.isbn) || (rid && x.rid === rid && x.band === n.band))) continue; B.set(n.id, n); neu.push([n, d.fotos?.[b.id]]); }
   if (d.einstellungen?.personen?.length === 2 && ersetzen !== false) S.personen = d.einstellungen.personen.map(String);
+  if (d.einstellungen?.design && ersetzen !== false) { S.design = saubereDesign(d.einstellungen.design); designAn(); }
   await schreib(s => { reihen.forEach(r => s('reihe').put(r, r.id)); neu.forEach(([b]) => s('buch').put(b, b.id)); s('kv').put(S, 'einstellungen'); });
   for (const [b, f] of neu) if (/^data:image\//.test(f || '')) { try { await setzeBild(b, await (await fetch(f)).blob()); b.eigen = 1; await sichere(b); } catch {} }
   toast(neu.length + ' Bücher eingelesen'); offen() ? zu() : schliess();
@@ -375,7 +375,7 @@ const A = {
   tab: e => { tab = e.dataset.t; scrollTo(0, 0); zeig(); }, filter: e => { filter = e.dataset.f; if (filter === 'alle') genreF = ''; const l = $('.chips').scrollLeft; zeig(); $('.chips').scrollLeft = l; }, ansicht: () => { S.ansicht = S.ansicht === 'ruecken' ? 'cover' : 'ruecken'; sichereS(); zeig(); },
   genre: e => { genreF = e.dataset.g; filter = 'alle'; wort = ''; tab = 'regal'; scrollTo(0, 0); zeig(); },
   festzu: () => { if (festZustand) zu(); else { $('#fest').close(); $('#blatt').open || $('#scan').open || zeig(); } },
-  heutegelesen: async e => { const b = B.get(e.dataset.id); b.leseAm = heuteIso(); await sichere(b); toast('Yuki lässt dich weiterlesen'); const y = $('#blatt').scrollTop; bBuch(b); $('#blatt').scrollTop = y; },
+  heutegelesen: async e => { const b = B.get(e.dataset.id); b.leseAm = heuteIso(); await sichere(b); toast(tierName('oben') ? tierName('oben') + ' lässt dich weiterlesen' : 'Weiter so'); const y = $('#blatt').scrollTop; bBuch(b); $('#blatt').scrollTop = y; },
   zu, scan: scannen, scanzu: zu, neu: bNeu, selbst: () => bAendern({ art: 'buch' }, 1), suchen, reiheneu: bReiheNeu, rsuchen, rnimm: e => bReiheBaende(reihentreffer[e.dataset.i]), rselbst: () => bReiheBaende({ name: $('#rname').value.trim(), bis: 0, baende: {} }),
   ranlegen: () => reiheAnlegen(false), ralle: () => reiheAnlegen(true), rbes: e => $('#rbes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e)),
   nimm: async e => { const d = treffer[e.dataset.i]; e.disabled = true; const b = await einstellen(d, false, doppelt(d)); toast(name(b) + ' steht im Regal'); e.replaceWith(Object.assign(document.createElement('b'), { textContent: 'Hast du', className: 'klein' })); },
@@ -414,9 +414,10 @@ document.addEventListener('change', e => { const t = e.target; if (t.id === 'ser
 addEventListener('online', () => { nachschlagen(); coverHolen(); });
 
 (async () => {
+  if (document.readyState === 'loading') await new Promise(ok => document.addEventListener('DOMContentLoaded', ok));
   try { db = await auf(); } catch { $('#main').innerHTML = '<div class="leerseite"><h2>Kein Speicher</h2><p>Der Browser lässt hier nichts speichern. Öffne die App nicht im privaten Fenster.</p></div>'; return; }
   [B, R] = await Promise.all([alleAus('buch'), alleAus('reihe')]); Object.assign(S, (await alleAus('kv')).get('einstellungen') || {});
-  if (history.state?.b) history.replaceState(null, ''); zeig(); navigator.storage?.persist?.();
+  S.design = saubereDesign(S.design); designAn(); if (history.state?.b) history.replaceState(null, ''); zeig(); navigator.storage?.persist?.();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const alt = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10); for (const b of B.values()) if (b.cover === 2 && (b.coverAm || '') < alt) b.cover = 0;
   await nachschlagen(); coverHolen(); for (const r of R.values()) if (r.unbekannt) await reiheErgaenzen(r);
