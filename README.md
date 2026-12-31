@@ -1,0 +1,6 @@
+# Bücherregal
+Handy-App (PWA) für die eigenen Bücher und Mangas: Strichcode scannen, Lücken in Reihen sehen, nichts doppelt kaufen.
+
+- Die Sammlung liegt nur im Browser des Geräts (IndexedDB), nicht in diesem Repository.
+- Buchdaten: Deutsche Nationalbibliothek (SRU), ersatzweise Open Library. Cover: Open Library.
+- Schrift: Archivo (OFL). Strichcode-Ersatz für Browser ohne BarcodeDetector: ZXing (Apache 2.0).
